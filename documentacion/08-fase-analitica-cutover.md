@@ -67,15 +67,19 @@ php artisan test --filter='Analytics|MigrateFromV1|Cutover|AnalyticsDebtParity'
 
 ## A.4 Checklist A
 
-- [ ] Services reportes + paridad deuda  
-- [ ] ETL M3–M7 + reconcile  
-- [ ] Hardening básico  
-- [ ] Runbook documentado  
-- [ ] Tests A verdes  
+- [x] Services reportes + paridad deuda  
+- [x] ETL M3–M7 + reconcile  
+- [x] Hardening básico  
+- [x] Runbook documentado  
+- [x] Tests A verdes  
 
 ---
 
 # Parte B — UI/UX
+
+**Prerrequisito:** Parte A verde.
+
+> **Estándares UI obligatorios:** [guia-diseno-ui.md](./guia-diseno-ui.md) — tablas compactas, acciones solo icono + tooltip, responsive teléfono → monitor grande.
 
 ## B.1 Alcance
 
@@ -89,25 +93,31 @@ php artisan test --filter='Analytics|MigrateFromV1|Cutover|AnalyticsDebtParity'
 
 ```text
 Fase 8 PARTE B. Parte A verde. No reimplementes totales en Vue.
+Lee documentacion/guia-diseno-ui.md: tablas compactas, IconAction, cards en teléfono.
+
 Hub.vue + páginas reportes consumiendo services existentes.
+Tablas de resultados compactas; exportar/ver detalle con IconAction + tooltip.
 Permisos reporte.*. Tests HubAuthorization + Inertia smoke por reporte clave.
+Responsive multidevice; filtros en collapse/sheet en móvil.
 ```
 
 ### Prompt 8-B-2 — Cutover UX checklist
 
 ```text
-Fase 8 PARTE B cierre.
-Asegura navegación Analítica en sidebar, estados vacíos, exports clickables.
+Fase 8 PARTE B cierre. Lee guia-diseno-ui.md.
+Asegura navegación Analítica en sidebar, estados vacíos, exports clickables (IconAction en tablas).
 Actualiza README fases. Verifica php artisan test global tras UI.
 No cambies ETL. Apoya smoke manual del runbook (login→ops→reportes).
+Probado en 375/768/1024/1280/1536px.
 ```
 
 ## B.3 Checklist B
 
-- [ ] Hub usable con permisos  
-- [ ] Exports desde UI  
-- [ ] Tests UI verdes  
-- [ ] Cutover T0 smoke incluye pantallas  
+- [x] Hub usable con permisos  
+- [x] Exports desde UI  
+- [x] Tests UI verdes  
+- [x] Cutover T0 smoke incluye pantallas  
+- [x] UI cumple [guia-diseno-ui.md](./guia-diseno-ui.md) (tablas compactas, IconAction, multidevice)
 
 ---
 
@@ -124,8 +134,8 @@ Ver detalle en `contratos/cutover-runbook.md` (crear en 8-A-3):
 
 ## Checklist fase (A + B + go-live)
 
-- [ ] A cerrada  
-- [ ] B cerrada  
+- [x] A cerrada  
+- [x] B cerrada  
 - [ ] Staging M7 verde  
 - [ ] Producción smoke OK  
 - [ ] v1.1 solo-lectura/apagado  

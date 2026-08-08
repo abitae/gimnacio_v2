@@ -44,6 +44,24 @@ return [
             'transaction_mode' => 'DEFERRED',
         ],
 
+        'v1' => [
+            'driver' => env('V1_DB_DRIVER', env('DB_CONNECTION', 'sqlite')),
+            'url' => env('V1_DB_URL'),
+            'host' => env('V1_DB_HOST', env('DB_HOST', '127.0.0.1')),
+            'port' => env('V1_DB_PORT', env('DB_PORT', '3306')),
+            'database' => env('V1_DB_DATABASE', env('DB_DATABASE', database_path('database.sqlite'))),
+            'username' => env('V1_DB_USERNAME', env('DB_USERNAME', 'root')),
+            'password' => env('V1_DB_PASSWORD', env('DB_PASSWORD', '')),
+            'unix_socket' => env('V1_DB_SOCKET', env('DB_SOCKET', '')),
+            'charset' => env('V1_DB_CHARSET', env('DB_CHARSET', 'utf8mb4')),
+            'collation' => env('V1_DB_COLLATION', env('DB_COLLATION', 'utf8mb4_unicode_ci')),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
+            'strict' => true,
+            'engine' => null,
+        ],
+
         'mysql' => [
             'driver' => 'mysql',
             'url' => env('DB_URL'),

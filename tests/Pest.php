@@ -1,6 +1,13 @@
 <?php
 
+use App\Domains\BioTime\Models\BioTimeSucursalSetting;
+use App\Domains\Catalog\Models\Membresia;
+use App\Domains\Clients\Models\Cliente;
+use App\Domains\Clients\Models\Enrollment;
+use App\Domains\Shared\Models\Empresa;
+use App\Domains\Shared\Models\Sucursal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /*
@@ -19,6 +26,7 @@ pest()->extend(TestCase::class)
     ->in('Feature');
 
 pest()->extend(TestCase::class)
+    ->use(RefreshDatabase::class)
     ->in('Unit');
 
 /*
@@ -50,4 +58,54 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+function biotimeSucursal(?string $codigo = null, bool $activa = true): Sucursal
+{
+    $codigo ??= 'bt-'.Str::lower(Str::random(8));
+
+    $empresa = Empresa::factory()->create();
+
+    return Sucursal::factory()->create([
+        'empresa_id' => $empresa->id,
+        'codigo' => $codigo,
+        'nombre' => 'Sucursal '.$codigo,
+        'activa' => $activa,
+    ]);
+}
+
+function biotimeAgentSetting(
+    Sucursal $sucursal,
+    string $secret = 'valid-token',
+    bool $enabled = true
+): BioTimeSucursalSetting {
+    $setting = BioTimeSucursalSetting::forSucursal($sucursal->id);
+    $setting->forceFill([
+        'webhook_secret' => $secret,
+        'enabled' => $enabled,
+    ])->save();
+
+    return $setting->fresh();
+}
+
+function biotimeEnrollment(
+    Cliente $cliente,
+    Membresia $membresia,
+    array $overrides = [],
+): Enrollment {
+    return Enrollment::withoutEvents(fn () => Enrollment::query()->create(array_merge([
+        'sucursal_id' => $cliente->sucursal_id,
+        'cliente_id' => $cliente->id,
+        'plan_type' => 'membresia',
+        'plan_id' => $membresia->id,
+        'membresia_id' => $membresia->id,
+        'fecha_inicio' => '2026-01-01',
+        'fecha_fin' => '2026-12-31',
+        'precio' => 100,
+        'descuento' => 0,
+        'total' => 100,
+        'saldo_pendiente' => 0,
+        'modalidad_pago' => 'contado',
+        'estado' => 'activo',
+    ], $overrides)));
 }

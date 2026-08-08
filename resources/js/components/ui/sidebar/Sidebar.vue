@@ -5,6 +5,7 @@ import { Sheet, SheetContent } from '@/components/ui/sheet'
 import SheetDescription from '@/components/ui/sheet/SheetDescription.vue'
 import SheetHeader from '@/components/ui/sheet/SheetHeader.vue'
 import SheetTitle from '@/components/ui/sheet/SheetTitle.vue'
+import { computed, onMounted, ref } from "vue"
 import { SIDEBAR_WIDTH_MOBILE, useSidebar } from "./utils"
 
 defineOptions({
@@ -17,7 +18,14 @@ const props = withDefaults(defineProps<SidebarProps>(), {
   collapsible: "offcanvas",
 })
 
-const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+const { isMobile: isMobileQuery, state, openMobile, setOpenMobile } = useSidebar()
+const hasMounted = ref(false)
+
+onMounted(() => {
+  hasMounted.value = true
+})
+
+const isMobile = computed(() => hasMounted.value && isMobileQuery.value)
 </script>
 
 <template>

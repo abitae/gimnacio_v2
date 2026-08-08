@@ -95,16 +95,18 @@ php artisan test --filter='Operations|OperationsDebtParity'
 
 ## A.5 Checklist A
 
-- [ ] Engines caja/POS/checking/CxC/comprobantes  
-- [ ] Paridad deuda  
-- [ ] Tests A verdes  
-- [ ] Sin UI recepción definitiva  
+- [x] Engines caja/POS/checking/CxC/comprobantes  
+- [x] Paridad deuda  
+- [x] Tests A verdes  
+- [x] Sin UI recepción definitiva  
 
 ---
 
 # Parte B — UI/UX
 
 **Prerrequisito:** Parte A verde.
+
+> **Estándares UI obligatorios:** [guia-diseno-ui.md](./guia-diseno-ui.md) — tablas compactas, acciones solo icono + tooltip, responsive teléfono → monitor grande.
 
 ## B.1 Archivos UI
 
@@ -124,7 +126,7 @@ tests/Feature/Operations/*InertiaTest.php
 3. Checking búsqueda + in/out + deuda visible  
 4. CxC bandeja + cobrar  
 5. Cupones CRUD visual  
-6. Ticket preview  
+6. Ticket preview ✅ (`TicketPreviewDialog` + flash `venta_ticket` tras venta)  
 7. Tests Inertia smoke flujo recepción  
 
 ## B.3 Prompts UI/UX
@@ -133,15 +135,21 @@ tests/Feature/Operations/*InertiaTest.php
 
 ```text
 Fase 2 PARTE B. Parte A verde. No cambies Services.
-Vue Caja + Checking. Mostrar deuda desde props DebtResolver. Tests Inertia.
+Lee documentacion/guia-diseno-ui.md: tablas compactas, IconAction (icono+tooltip), cards en teléfono.
+
+Vue Caja + Checking. Bandejas con DataTable compacta md+ y DataListCard en móvil.
+Acciones de fila solo iconos con tooltip. Formularios (cobro, apertura caja) en FormModal.
+Mostrar deuda desde props DebtResolver. Tests Inertia. Responsive 375/768/1024/1280/1536px.
 ```
 
 ### Prompt 2-B-2 — POS + CxC + Cupones UI
 
 ```text
-Fase 2 PARTE B cierre.
+Fase 2 PARTE B cierre. Lee guia-diseno-ui.md.
 POS Index delgado (carrito UI → CompleteSale). CxC + Coupons pages.
+Tablas/listados compactos; acciones fila IconAction + tooltip. Cards en teléfono.
 Smoke Inertia: abrir caja → vender → checking. Sin lógica de totales en Vue.
+Toolbar superior puede usar botones con texto (Nueva venta, Abrir caja); filas solo iconos.
 ```
 
 ## B.4 Tests UI
@@ -155,16 +163,17 @@ Smoke Inertia: abrir caja → vender → checking. Sin lógica de totales en Vue
 
 ## B.5 Checklist B
 
-- [ ] Pantallas recepción usables  
-- [ ] POS sin lógica de negocio en Vue  
-- [ ] Tests B verdes  
+- [x] Pantallas recepción usables  
+- [x] POS sin lógica de negocio en Vue  
+- [x] Tests B verdes  
+- [x] UI cumple [guia-diseno-ui.md](./guia-diseno-ui.md) (tablas compactas, IconAction, multidevice)
 
 ---
 
 ## Checklist fase (A + B)
 
-- [ ] A + B cerradas  
-- [ ] Flujo día operable en UI  
+- [x] A + B cerradas  
+- [x] Flujo día operable en UI  
 
 ## Referencias v1.1
 

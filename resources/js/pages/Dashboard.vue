@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import PageContent from '@/components/layout/PageContent.vue';
 import {
     Card,
     CardContent,
@@ -29,9 +30,9 @@ const userName = computed(() => page.props.auth.user?.name ?? '');
 <template>
     <Head title="Dashboard" />
 
-    <div class="flex h-full flex-1 flex-col gap-6 p-4 md:p-6">
+    <PageContent>
         <div class="space-y-2">
-            <h1 class="text-2xl font-semibold tracking-tight">
+            <h1 class="text-xl font-semibold tracking-tight sm:text-2xl">
                 Bienvenido{{ userName ? `, ${userName}` : '' }}
             </h1>
             <p class="max-w-2xl text-sm text-muted-foreground">
@@ -40,17 +41,17 @@ const userName = computed(() => page.props.auth.user?.name ?? '');
             </p>
         </div>
 
-        <Card class="max-w-xl">
-            <CardHeader>
-                <CardTitle>Sucursal activa</CardTitle>
+        <Card class="max-w-xl p-3 sm:p-4">
+            <CardHeader class="px-0 pt-0 pb-2">
+                <CardTitle class="text-base">Sucursal activa</CardTitle>
                 <CardDescription>
                     El contexto de trabajo actual para permisos y operaciones.
                 </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent class="px-0 pb-0">
                 <p
                     v-if="sucursal"
-                    class="text-lg font-medium"
+                    class="text-lg font-semibold"
                     data-test="sucursal-activa"
                 >
                     {{ sucursal.nombre }}
@@ -63,5 +64,5 @@ const userName = computed(() => page.props.auth.user?.name ?? '');
                 </p>
             </CardContent>
         </Card>
-    </div>
+    </PageContent>
 </template>

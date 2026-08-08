@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Domains\Identity\Actions;
+
+use App\Domains\Identity\Support\PermissionCatalog;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
+use Spatie\Permission\Models\Role;
+
+final class UpdateUserRolesAction
+{
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function execute(User $user, array $data, User $actor): User
+    {
+        if ($user->hasRole(PermissionCatalog::SUPER_ADMIN_ROLE_NAME)
+            && ! $actor->hasRole(PermissionCatalog::SUPER_ADMIN_ROLE_NAME)) {
+            throw new InvalidArgumentException('No puedes modificar un super administrador.');
+        }
+
+        return DB::transaction(function () use ($user, $data, $actor): User {
+            if (array_key_exists('name', $data)) {
+                $user->name = $data['name'];
+            }
+
+            if (array_key_exists('email', $data)) {
+                $user->email = $data['email'];
+            }
+
+            if (array_key_exists('activo', $data)) {
+                $user->activo = (bool) $data['activo'];
+            }
+
+            if (array_key_exists('sucursal_id', $data)) {
+                $user->sucursal_id = $data['sucursal_id'];
+            }
+
+            $user->save();
+
+            if (array_key_exists('roles', $data)) {
+                $roles = $this->sanitizeRoles($data['roles'], $actor);
+                $user->syncRoles($roles);
+            }
+
+            if (array_key_exists('sucursal_ids', $data)) {
+                $user->sucursales()->sync($data['sucursal_ids']);
+            }
+
+            return $user->fresh(['roles', 'sucursales']);
+        });
+    }
+
+    /**
+     * @param  list<string>  $roles
+     * @return list<string>
+     */
+    private function sanitizeRoles(array $roles, User $actor): array
+    {
+        $roles = array_values(array_unique(array_filter($roles)));
+
+        if (! $actor->hasRole(PermissionCatalog::SUPER_ADMIN_ROLE_NAME)) {
+            $roles = array_values(array_filter(
+                $roles,
+                fn (string $role) => $role !== PermissionCatalog::SUPER_ADMIN_ROLE_NAME
+            ));
+        }
+
+        foreach ($roles as $role) {
+            if (! Role::query()->where('name', $role)->exists()) {
+                throw new InvalidArgumentException("Rol inválido: {$role}");
+            }
+        }
+
+        return $roles;
+    }
+}

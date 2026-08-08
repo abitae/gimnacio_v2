@@ -2,7 +2,7 @@
 import type { HTMLAttributes, Ref } from "vue"
 import { defaultDocument, useEventListener, useMediaQuery, useVModel } from "@vueuse/core"
 import { TooltipProvider } from "reka-ui"
-import { computed, ref } from "vue"
+import { computed, onMounted, ref } from "vue"
 import { cn } from "@/lib/utils"
 import { provideSidebarContext, SIDEBAR_COOKIE_MAX_AGE, SIDEBAR_COOKIE_NAME, SIDEBAR_KEYBOARD_SHORTCUT, SIDEBAR_WIDTH, SIDEBAR_WIDTH_ICON } from "./utils"
 
@@ -19,7 +19,15 @@ const emits = defineEmits<{
   "update:open": [open: boolean]
 }>()
 
-const isMobile = useMediaQuery("(max-width: 768px)")
+const isMobileQuery = useMediaQuery("(max-width: 768px)")
+const hasHydrated = ref(false)
+
+onMounted(() => {
+  hasHydrated.value = true
+})
+
+// Evita mismatch SSR: el servidor y el primer render cliente usan sidebar desktop.
+const isMobile = computed(() => hasHydrated.value && isMobileQuery.value)
 const openMobile = ref(false)
 
 const open = useVModel(props, "open", emits, {

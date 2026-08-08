@@ -173,6 +173,28 @@ vendor/bin/pint --dirty
 **Prerrequisito:** Parte A verde.  
 **Cierre B:** layout, sidebar por grupos, switcher, selector y dashboard usables.
 
+> **Estándares UI obligatorios:** [guia-diseno-ui.md](./guia-diseno-ui.md) — tablas compactas, acciones solo icono + tooltip, responsive teléfono → monitor grande.
+
+## B.0 Componentes UI compartidos (guía de diseño)
+
+Implementados en Fase 1 refactor (consumir en todo Parte B):
+
+```text
+resources/js/components/forms/FormModal.vue
+resources/js/components/forms/ClienteFormFields.vue
+resources/js/components/forms/MembresiaFormFields.vue
+resources/js/components/forms/ClaseFormFields.vue
+resources/js/components/forms/EnrollmentFormFields.vue
+resources/js/components/data/IconAction.vue
+resources/js/components/data/IconActionGroup.vue
+resources/js/components/data/DataTable.vue
+resources/js/components/data/DataListCard.vue
+resources/js/components/layout/PageHeader.vue
+resources/js/components/layout/PageContent.vue
+```
+
+Ver [guia-diseno-ui.md](./guia-diseno-ui.md) §8–§9.
+
 ## B.1 Archivos UI
 
 ```text
@@ -240,6 +262,7 @@ php artisan test --filter=Foundation
 - [x] Switcher en header  
 - [x] Dashboard con sucursal  
 - [x] Tests B.4 verdes  
+- [x] Layout responsive con `PageContent` (contenedor multidevice)
 
 ---
 

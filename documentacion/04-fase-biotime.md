@@ -57,13 +57,17 @@ php artisan test --filter=BioTime
 
 ## A.3 Checklist A
 
-- [ ] API compatible  
-- [ ] Reconcile + asistencias  
-- [ ] Tests A verdes  
+- [x] API compatible  
+- [x] Reconcile + asistencias  
+- [x] Tests A verdes  
 
 ---
 
 # Parte B — UI/UX
+
+**Prerrequisito:** Parte A verde.
+
+> **Estándares UI obligatorios:** [guia-diseno-ui.md](./guia-diseno-ui.md) — tablas compactas, acciones solo icono + tooltip, responsive teléfono → monitor grande.
 
 ## B.1 Prompts
 
@@ -71,15 +75,20 @@ php artisan test --filter=BioTime
 
 ```text
 Fase 4 PARTE B. Parte A verde.
+Lee documentacion/guia-diseno-ui.md: tablas compactas, IconAction, cards en teléfono.
+
 Pages Dashboard/Sedes/Mappings/History. Solo lectura/acciones vía Controllers existentes.
+Historial y mapeos: tablas compactas; acciones fila solo iconos + tooltip.
 Permisos biotime.*. Tests UiAuthorizationTest Inertia. Sin lógica sync en Vue.
+Responsive 375/768/1024/1280/1536px.
 ```
 
 ## B.2 Checklist B
 
-- [ ] Panel usable  
-- [ ] Heartbeat/batches/errores visibles  
-- [ ] Tests UI verdes  
+- [x] Panel usable  
+- [x] Heartbeat/batches/errores visibles  
+- [x] Tests UI verdes  
+- [x] UI cumple [guia-diseno-ui.md](./guia-diseno-ui.md) (tablas compactas, IconAction, multidevice)
 
 ---
 

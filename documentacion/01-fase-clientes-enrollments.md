@@ -4,7 +4,7 @@
 > **Dependencias:** Fase 0 A+B  
 > **Criterio de salida:** A + B cerradas.
 
-Lee [`README.md`](./README.md) — separación Estructural / UI/UX.
+Lee `[README.md](./README.md)` — separación Estructural / UI/UX.
 
 ---
 
@@ -14,21 +14,23 @@ Fuente comercial única: clientes + `enrollments` (sin `cliente_membresias`). Co
 
 ## 2. Reglas de negocio (Parte A)
 
-1. Solo `enrollments` como fuente comercial.  
-2. Tipos: `membresia` | `clase`.  
-3. Estados: `borrador`, `activo`, `vencido`, `congelado`, `cancelado`.  
-4. Contado o cuotas.  
-5. `DebtResolver` F1: saldos enrollment + installments.  
-6. Scope por `sucursal_id`.  
+1. Solo `enrollments` como fuente comercial.
+2. Tipos: `membresia` | `clase`.
+3. Estados: `borrador`, `activo`, `vencido`, `congelado`, `cancelado`.
+4. Contado o cuotas.
+5. `DebtResolver` F1: saldos enrollment + installments.
+6. Scope por `sucursal_id`.
 7. Documento único por sucursal (tipo+número).
 
 ### Mapeo v1.1 → v2
 
-| v1.1 | v2 |
-| --- | --- |
-| `cliente_matriculas` | `enrollments` |
+
+| v1.1                 | v2                                         |
+| -------------------- | ------------------------------------------ |
+| `cliente_matriculas` | `enrollments`                              |
 | `cliente_membresias` | migrar a enrollments (ETL); no crear tabla |
-| `pagos` | `pagos` |
+| `pagos`              | `pagos`                                    |
+
 
 ## 3. Esquema BD (Parte A)
 
@@ -59,12 +61,12 @@ tests/Unit/Clients/...
 
 ## A.2 Pasos
 
-1. Modelo Cliente + Actions CRUD + policy + routes (stub UI OK)  
-2. Catálogo Membresía/Clase  
-3. CreateEnrollment (contado/cuotas) + status service  
-4. CollectEnrollmentPayment + DebtResolver + SyncClienteEstado  
-5. ETL M1–M2 comandos  
-6. Tests A  
+1. Modelo Cliente + Actions CRUD + policy + routes (stub UI OK)
+2. Catálogo Membresía/Clase
+3. CreateEnrollment (contado/cuotas) + status service
+4. CollectEnrollmentPayment + DebtResolver + SyncClienteEstado
+5. ETL M1–M2 comandos
+6. Tests A
 
 ## A.3 Prompts estructurales
 
@@ -105,15 +107,17 @@ Documenta etl-m2.md. NO implementes ficha Vue definitiva.
 
 ## A.4 Tests estructurales
 
-| Archivo | Casos |
-| --- | --- |
-| `ClienteCrudTest` | CRUD, 403, scope, duplicado |
-| `MembresiaCrudTest` / `ClaseCrudTest` | CRUD |
-| `CreateEnrollmentTest` | Contado/cuotas |
-| `CollectPaymentTest` | Parcial/total |
-| `DebtParityTest` | Resolver consistente |
-| `DebtResolverTest` / `EnrollmentStatusServiceTest` | Unit |
-| `MigrateEnrollmentsTest` | Dry-run, idempotencia, legacy→enrollment |
+
+| Archivo                                            | Casos                                    |
+| -------------------------------------------------- | ---------------------------------------- |
+| `ClienteCrudTest`                                  | CRUD, 403, scope, duplicado              |
+| `MembresiaCrudTest` / `ClaseCrudTest`              | CRUD                                     |
+| `CreateEnrollmentTest`                             | Contado/cuotas                           |
+| `CollectPaymentTest`                               | Parcial/total                            |
+| `DebtParityTest`                                   | Resolver consistente                     |
+| `DebtResolverTest` / `EnrollmentStatusServiceTest` | Unit                                     |
+| `MigrateEnrollmentsTest`                           | Dry-run, idempotencia, legacy→enrollment |
+
 
 ```bash
 php artisan test --filter='Clients|Catalog|Enrollments|DebtParity|MigrateFromV1'
@@ -121,11 +125,11 @@ php artisan test --filter='Clients|Catalog|Enrollments|DebtParity|MigrateFromV1'
 
 ## A.5 Checklist A
 
-- [ ] Dominio clientes/catálogo/enrollments/pagos  
-- [ ] DebtResolver F1  
-- [ ] ETL M2 testeado  
-- [ ] Sin dependencia de UI definitiva  
-- [ ] Tests A verdes  
+- [x] Dominio clientes/catálogo/enrollments/pagos  
+- [x] DebtResolver F1  
+- [x] ETL M2 testeado  
+- [x] Sin dependencia de UI definitiva  
+- [x] Tests A verdes  
 
 ---
 
@@ -133,24 +137,31 @@ php artisan test --filter='Clients|Catalog|Enrollments|DebtParity|MigrateFromV1'
 
 **Prerrequisito:** Parte A verde.
 
+> **Estándares UI obligatorios:** [guia-diseno-ui.md](./guia-diseno-ui.md) — tablas compactas, acciones solo icono + tooltip, responsive teléfono → monitor grande.
+
+## B.0 Refactor alineado a guía (Fase 1+)
+
+**Estado:** implementado. Listados/fichas con tablas compactas, IconAction, cards móvil y **formularios en modales** (sin páginas Create/Edit).
+
 ## B.1 Archivos UI
 
 ```text
-resources/js/pages/Clients/{Index,Create,Edit,Show}.vue
-resources/js/pages/Catalog/Membresias/...
-resources/js/pages/Catalog/Clases/...
-resources/js/pages/Enrollments/{Index,Create,Show}.vue
+resources/js/pages/Clients/{Index,Show}.vue
+resources/js/pages/Catalog/Membresias/Index.vue
+resources/js/pages/Catalog/Clases/Index.vue
+resources/js/pages/Enrollments/{Index,Show}.vue
+resources/js/components/forms/*
 tests/Feature/Clients/ClienteShowInertiaTest.php
 tests/Feature/Enrollments/EnrollmentFormsInertiaTest.php
 ```
 
 ## B.2 Pasos
 
-1. Listado/alta/edición clientes  
-2. CRUD visual membresías/clases  
-3. Flujo matricular + ver enrollment  
-4. Ficha Show: enrollments + deuda + cobrar  
-5. Tests Inertia  
+1. Listado clientes con modales crear/editar
+2. CRUD visual membresías/clases en modales
+3. Flujo matricular + cobro en modales
+4. Ficha Show: enrollments + deuda + modales editar/matrícula/cobro
+5. Tests Inertia
 
 ## B.3 Prompts UI/UX
 
@@ -158,44 +169,52 @@ tests/Feature/Enrollments/EnrollmentFormsInertiaTest.php
 
 ```text
 Fase 1 PARTE B. Parte A verde. NO cambies reglas de negocio ni DebtResolver.
+Lee documentacion/guia-diseno-ui.md: tablas compactas, IconAction (icono+tooltip), cards en teléfono.
 
-Páginas Vue Clients Index/Create/Edit + Catalog Membresias/Clases.
-Consumir Controllers existentes. Design system starter. Español UI.
+Páginas Vue Clients Index/Show + Catalog Membresias/Clases Index + Enrollments Index/Show.
+Index: tabla compacta md+ y DataListCard en teléfono; acciones fila solo iconos con tooltip.
+Crear/editar/cobro: FormModal + *FormFields (sin páginas /crear /editar).
+Consumir Controllers existentes. Design system starter. Español UI y tooltips.
 Tests Inertia autorización y props básicas.
 ```
 
 ### Prompt 1-B-2 — Enrollments + ficha + cobro UI
 
 ```text
-Fase 1 PARTE B cierre.
+Fase 1 PARTE B cierre. Lee guia-diseno-ui.md.
 UI Create/Show enrollment + ficha cliente con deuda y modal/flujo cobrar.
+Tablas embebidas compactas; cobrar/ver/editar con IconAction + tooltip.
 Misma cifra DebtResolver (solo mostrar). Tests ClienteShowInertia + EnrollmentForms.
-Sin lógica de totales en Vue.
+Sin lógica de totales en Vue. Responsive 375/768/1024/1280/1536px.
 ```
 
 ## B.4 Tests UI
 
-| Archivo | Casos |
-| --- | --- |
-| `ClienteShowInertiaTest` | Props deuda/enrollments |
+
+| Archivo                      | Casos                        |
+| ---------------------------- | ---------------------------- |
+| `ClienteShowInertiaTest`     | Props deuda/enrollments      |
 | `EnrollmentFormsInertiaTest` | Form create; 403 sin permiso |
-| `CatalogPagesInertiaTest` | Listados 200 |
+| `CatalogPagesInertiaTest`    | Listados 200                 |
+
 
 ## B.5 Checklist B
 
-- [ ] CRUD Vue clientes/catálogo  
-- [ ] Matrícula y cobro usable  
-- [ ] Ficha muestra deuda correcta  
-- [ ] Tests B verdes  
+- [x] CRUD Vue clientes/catálogo  
+- [x] Matrícula y cobro usable  
+- [x] Ficha muestra deuda correcta  
+- [x] Tests B verdes  
+- [x] UI alineada a [guia-diseno-ui.md](./guia-diseno-ui.md) (tablas compactas, IconAction, modales, multidevice)
 
 ---
 
 ## Checklist fase (A + B)
 
-- [ ] A cerrada  
-- [ ] B cerrada  
+- [x] A cerrada  
+- [x] B cerrada  
 - [ ] Sin tabla `cliente_membresias`  
 
 ## Referencias v1.1
 
 - `ClienteMatriculaService`, `debt-definitions.md`, `legacy-membresias-policy.md`, `01-clientes-plan-mejora.md`
+

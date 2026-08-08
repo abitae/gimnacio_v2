@@ -72,13 +72,17 @@ php artisan test --filter='Admin|ProductStock|ServiceCrud|StockLedger'
 
 ## A.5 Checklist A
 
-- [ ] Backend admin/catálogo completo  
-- [ ] Ledger stock consistente  
-- [ ] Tests A verdes  
+- [x] Backend admin/catálogo completo  
+- [x] Ledger stock consistente  
+- [x] Tests A verdes  
 
 ---
 
 # Parte B — UI/UX
+
+**Prerrequisito:** Parte A verde.
+
+> **Estándares UI obligatorios:** [guia-diseno-ui.md](./guia-diseno-ui.md) — tablas compactas, acciones solo icono + tooltip, responsive teléfono → monitor grande.
 
 ## B.1 Archivos UI
 
@@ -94,22 +98,28 @@ tests/Feature/Admin/*InertiaTest.php
 
 ```text
 Fase 3 PARTE B. Parte A verde. No cambies policies.
-Páginas Vue Users, Roles, Employees/Attendance. Tests Inertia permisos.
+Lee documentacion/guia-diseno-ui.md: tablas compactas, IconAction, cards en teléfono.
+
+Páginas Vue Users, Roles, Employees/Attendance.
+Listados con DataTable compacta; acciones fila solo iconos + tooltip.
+Tests Inertia permisos. Responsive 375/768/1024/1280/1536px.
 ```
 
 ### Prompt 3-B-2 — Catálogo + empresa + comprobantes Vue
 
 ```text
-Fase 3 PARTE B cierre.
+Fase 3 PARTE B cierre. Lee guia-diseno-ui.md.
 Vue Products/Categories/Services + Company/Sucursales + PaymentMethods + ComprobanteConfig.
-Smoke Inertia. Design system starter.
+Todas las tablas admin/catálogo: estilo compacto, IconAction en filas, cards en móvil.
+Smoke Inertia. Design system starter. Sin botones con texto en columnas de acción.
 ```
 
 ## B.3 Checklist B
 
-- [ ] Admin operable en UI  
-- [ ] Catálogo alimenta POS visualmente  
-- [ ] Tests Inertia verdes  
+- [x] Admin operable en UI  
+- [x] Catálogo alimenta POS visualmente  
+- [x] Tests Inertia verdes  
+- [x] UI cumple [guia-diseno-ui.md](./guia-diseno-ui.md) (tablas compactas, IconAction, multidevice)
 
 ---
 

@@ -48,13 +48,17 @@ php artisan test --filter=Wellness
 
 ## A.3 Checklist A
 
-- [ ] Nutrición/entrenamiento backend  
-- [ ] Agregador ficha  
-- [ ] Tests A verdes  
+- [x] Nutrición/entrenamiento backend  
+- [x] Agregador ficha  
+- [x] Tests A verdes  
 
 ---
 
 # Parte B — UI/UX
+
+**Prerrequisito:** Parte A verde.
+
+> **Estándares UI obligatorios:** [guia-diseno-ui.md](./guia-diseno-ui.md) — tablas compactas, acciones solo icono + tooltip, responsive teléfono → monitor grande.
 
 ## B.1 Prompts
 
@@ -62,24 +66,29 @@ php artisan test --filter=Wellness
 
 ```text
 Fase 6 PARTE B. Parte A verde.
+Lee documentacion/guia-diseno-ui.md: tablas compactas, IconAction, cards en teléfono.
+
 Pages Nutrition (evaluaciones, goals, Calendar citas). Sin lógica IMC en Vue.
-Tests Inertia nutricionista vs cafetin.
+Listados y tablas embebidas compactos; acciones fila solo iconos + tooltip.
+Tests Inertia nutricionista vs cafetin. Responsive multidevice.
 ```
 
 ### Prompt 6-B-2 — Training UI + tab ficha
 
 ```text
-Fase 6 PARTE B cierre.
+Fase 6 PARTE B cierre. Lee guia-diseno-ui.md.
 Exercises, Templates Builder, ClientRoutines, Workouts, Progress.
 Tab Bienestar en Clients/Show con ClientWellnessSummary.
-ClientWellnessTabTest Inertia. Sin N+1 grave.
+Tablas embebidas en ficha: compactas + IconAction. ClientWellnessTabTest Inertia.
+Sin N+1 grave. Responsive 375/768/1024/1280/1536px.
 ```
 
 ## B.2 Checklist B
 
-- [ ] Calendario y builder usables  
-- [ ] Tab bienestar en ficha  
-- [ ] Tests UI verdes  
+- [x] Calendario y builder usables  
+- [x] Tab bienestar en ficha  
+- [x] Tests UI verdes  
+- [x] UI cumple [guia-diseno-ui.md](./guia-diseno-ui.md) (tablas compactas, IconAction, multidevice)
 
 ---
 

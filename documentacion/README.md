@@ -48,6 +48,13 @@ Incluye solo:
 - Wayfinder tipado en el cliente, composición visual
 - **Tests Inertia** de props/autorización de UI y smoke de flujos visibles
 
+**Obligatorio en Parte B:** seguir [`guia-diseno-ui.md`](./guia-diseno-ui.md):
+
+- Tablas **compactas** (tipografía y padding reducidos)
+- Acciones en tablas: **solo botones con icono** + **tooltip** en español (nunca texto en filas)
+- Formularios de negocio: **solo modales** (`FormModal`), sin páginas `/crear` / `/editar`
+- Diseño **multidevice**: teléfono → tablet → monitor pequeño / mediano / grande
+
 **Prohibido en Parte B:** inventar reglas de negocio nuevas; solo consumir Actions/Services ya verdes en Parte A.
 
 ### Reglas de avance
@@ -79,7 +86,7 @@ Incluye solo:
 | [05-fase-crm.md](./05-fase-crm.md) | 5 | Pipeline, conversión, gateway mensajes, retención | Kanban y pantallas CRM | Fase 1; F2-A para cobro |
 | [06-fase-bienestar.md](./06-fase-bienestar.md) | 6 | Nutrición, rutinas, workouts, agregadores | Calendario, builder, tab ficha | Fase 1 |
 | [07-fase-alquileres.md](./07-fase-alquileres.md) | 7 | Espacios, disponibilidad, reservas, cobro | Calendario y bandeja Vue | Fase 2 A |
-| [08-fase-analitica-cutover.md](./08-fase-analitica-cutover.md) | 8 | Report services, ETL M3–M7, reconcile, hardening | Hub reportes Vue + cutover UX | Fases previas A |
+| [08-fase-analitica-cutover.md](./08-fase-analitica-cutover.md) | 8 | Report services, ETL M3–M7, reconcile, hardening ✅ A | Hub reportes Vue + cutover UX ✅ B | Fases previas A |
 
 ## Principios transversales
 
@@ -91,6 +98,14 @@ Incluye solo:
 6. Referencia v1.1 = reglas de Services, no Livewire.
 7. Tests Pest obligatorios por parte (A y B).
 8. Español en UI/permisos; inglés técnico en dominio nuevo cuando aplique.
+9. **Diseño UI unificado** — [`guia-diseno-ui.md`](./guia-diseno-ui.md): tablas compactas, acciones icono+tooltip, **formularios en modales**, responsive 5 breakpoints.
+
+## Documentación de diseño
+
+| Archivo | Contenido |
+| --- | --- |
+| [guia-diseno-ui.md](./guia-diseno-ui.md) | Tablas compactas, IconAction, **FormModal**, breakpoints multidevice, checklist Parte B |
+| [contratos/](./contratos/) | Reglas de dominio (deuda, enrollments, ETL) |
 
 ## Roles canónicos
 
@@ -120,8 +135,8 @@ Incluye solo:
 
 1. Objetivo y criterios de salida (A + B)  
 2. **Parte A — Estructural:** BD, archivos backend, pasos, prompts `N-A-*`, tests estructurales  
-3. **Parte B — UI/UX:** páginas Vue, pasos, prompts `N-B-*`, tests UI  
-4. Checklist de cierre separado A / B  
+3. **Parte B — UI/UX:** páginas Vue, pasos, prompts `N-B-*`, tests UI — **cumplir [guia-diseno-ui.md](./guia-diseno-ui.md)**  
+4. Checklist de cierre separado A / B (incluye checklist UI §9 de la guía)  
 5. Referencias v1.1  
 
 ## Referencias v1.1

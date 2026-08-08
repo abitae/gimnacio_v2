@@ -46,13 +46,17 @@ php artisan test --filter=Rentals
 
 ## A.3 Checklist A
 
-- [ ] Reservas sin solapes inválidos  
-- [ ] Cobro con caja  
-- [ ] Tests A verdes  
+- [x] Reservas sin solapes inválidos  
+- [x] Cobro con caja  
+- [x] Tests A verdes  
 
 ---
 
 # Parte B — UI/UX
+
+**Prerrequisito:** Parte A verde.
+
+> **Estándares UI obligatorios:** [guia-diseno-ui.md](./guia-diseno-ui.md) — tablas compactas, acciones solo icono + tooltip, responsive teléfono → monitor grande.
 
 ## B.1 Prompts
 
@@ -60,15 +64,19 @@ php artisan test --filter=Rentals
 
 ```text
 Fase 7 PARTE B. Parte A verde.
+Lee documentacion/guia-diseno-ui.md: tablas compactas, IconAction, cards en teléfono.
+
 Spaces UI, Calendar.vue, Reservations Create/Show, Operations/Today.vue, Income básico.
-Sin recalcular precios en Vue. Tests Inertia alquiler.*.
+Bandejas y listados: compactos; acciones fila icono+tooltip. Calendario responsive (stack en móvil).
+Sin recalcular precios en Vue. Tests Inertia alquiler.*. Responsive 375/768/1024/1280/1536px.
 ```
 
 ## B.2 Checklist B
 
-- [ ] Calendario usable  
-- [ ] Bandeja del día  
-- [ ] Tests UI verdes  
+- [x] Calendario usable  
+- [x] Bandeja del día  
+- [x] Tests UI verdes  
+- [x] UI cumple [guia-diseno-ui.md](./guia-diseno-ui.md) (tablas compactas, IconAction, multidevice)
 
 ---
 

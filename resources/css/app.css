@@ -170,3 +170,17 @@
         @apply bg-background text-foreground;
     }
 }
+
+@layer components {
+    .data-table-compact [data-slot='table-head'] {
+        @apply h-9 px-2 py-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground;
+    }
+
+    .data-table-compact [data-slot='table-cell'] {
+        @apply px-2 py-1.5 text-sm sm:px-3 sm:py-2;
+    }
+
+    .data-table-compact [data-slot='table-row'] {
+        @apply hover:bg-muted/50;
+    }
+}
