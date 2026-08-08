@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Domains\Shared\Models\Sucursal;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -29,11 +30,30 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
+            'activo' => true,
+            'empresa_id' => null,
+            'sucursal_id' => null,
             'remember_token' => Str::random(10),
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
         ];
+    }
+
+    public function configure(): static
+    {
+        return $this->afterCreating(function (User $user): void {
+            if ($user->empresa_id !== null || $user->sucursal_id !== null) {
+                return;
+            }
+
+            $sucursal = Sucursal::factory()->create();
+
+            $user->forceFill([
+                'empresa_id' => $sucursal->empresa_id,
+                'sucursal_id' => $sucursal->id,
+            ])->saveQuietly();
+        });
     }
 
     /**
@@ -56,5 +76,22 @@ class UserFactory extends Factory
             'two_factor_recovery_codes' => encrypt(json_encode(['recovery-code-1'])),
             'two_factor_confirmed_at' => now(),
         ]);
+    }
+
+    public function inactivo(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'activo' => false,
+        ]);
+    }
+
+    public function withoutSucursal(): static
+    {
+        return $this->afterCreating(function (User $user): void {
+            $user->forceFill([
+                'empresa_id' => null,
+                'sucursal_id' => null,
+            ])->saveQuietly();
+        });
     }
 }

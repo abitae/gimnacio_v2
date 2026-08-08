@@ -1,4 +1,5 @@
 import type { Auth } from '@/types/auth';
+import type { NavGroup, SucursalSummary } from '@/types/navigation';
 
 // Extend ImportMeta interface for Vite...
 declare module 'vite/client' {
@@ -18,6 +19,9 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            sucursal: SucursalSummary | null;
+            sucursales: SucursalSummary[];
+            navigation: NavGroup[];
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

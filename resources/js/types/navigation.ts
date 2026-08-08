@@ -1,5 +1,4 @@
 import type { InertiaLinkProps } from '@inertiajs/vue3';
-import type { LucideIcon } from '@lucide/vue';
 
 export type BreadcrumbItem = {
     title: string;
@@ -9,6 +8,23 @@ export type BreadcrumbItem = {
 export type NavItem = {
     title: string;
     href: NonNullable<InertiaLinkProps['href']>;
-    icon?: LucideIcon;
+    /** Clave Lucide definida en NavigationCatalog / navIcons.ts */
+    icon?: string;
     isActive?: boolean;
+    enabled?: boolean;
+    permission?: string | null;
+};
+
+export type NavGroup = {
+    title: string;
+    /** Icono del grupo (acordeón) */
+    icon?: string;
+    items: NavItem[];
+};
+
+export type SucursalSummary = {
+    id: number;
+    nombre: string;
+    codigo: string;
+    empresa_id?: number;
 };
