@@ -130,7 +130,7 @@ function heartbeatBadge(at: string | null) {
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <Switch v-model:checked="row.enabled" />
+                            <Switch v-model="row.enabled" />
                             <span>Habilitado</span>
                         </div>
                         <div class="flex gap-1">

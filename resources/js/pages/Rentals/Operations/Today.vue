@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { Eye, Wallet } from '@lucide/vue';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import DataListCard from '@/components/data/DataListCard.vue';
 import DataTable from '@/components/data/DataTable.vue';
 import IconAction from '@/components/data/IconAction.vue';
@@ -55,7 +55,7 @@ const payForm = useForm({
     payment_method_id: null as number | null,
 });
 
-const paymentMethodId = {
+const paymentMethodId = computed({
     get: () =>
         payForm.payment_method_id !== null
             ? String(payForm.payment_method_id)
@@ -63,7 +63,7 @@ const paymentMethodId = {
     set: (value: string | undefined) => {
         payForm.payment_method_id = value ? Number(value) : null;
     },
-};
+});
 
 function openPay(rental: Rental) {
     payingRental.value = rental;

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
 import { Activity } from '@lucide/vue';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import DataListCard from '@/components/data/DataListCard.vue';
 import DataTable from '@/components/data/DataTable.vue';
 import FormModal from '@/components/forms/FormModal.vue';
@@ -51,7 +51,7 @@ const createForm = useForm({
     notas: '',
 });
 
-const routineId = {
+const routineId = computed({
     get: () =>
         createForm.client_routine_id !== null
             ? String(createForm.client_routine_id)
@@ -59,7 +59,7 @@ const routineId = {
     set: (value: string | undefined) => {
         createForm.client_routine_id = value ? Number(value) : null;
     },
-};
+});
 
 function submitCreate() {
     createForm.post('/bienestar/entrenamiento/sesiones', {

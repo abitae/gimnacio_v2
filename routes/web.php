@@ -43,6 +43,10 @@ use App\Domains\Wellness\Http\Controllers\WorkoutController;
 use App\Http\Controllers\Sucursal\SelectSucursalController;
 use Illuminate\Support\Facades\Route;
 
+// Laravel Boost registra POST /_boost/browser-logs para telemetría del navegador.
+// Si alguien abre esa URL con GET (p. ej. desde la consola), evitamos la página 405 de Symfony.
+Route::get('/_boost/browser-logs', fn () => redirect()->route('home'));
+
 Route::inertia('/', 'Welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {

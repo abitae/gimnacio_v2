@@ -56,10 +56,7 @@ defineOptions({
         breadcrumbs: [
             { title: 'Dashboard', href: '/dashboard' },
             { title: 'Matrículas', href: '/matriculas' },
-            {
-                title: `#${props.enrollment.id}`,
-                href: `/matriculas/${props.enrollment.id}`,
-            },
+            { title: 'Detalle', href: '/matriculas' },
         ],
     },
 });

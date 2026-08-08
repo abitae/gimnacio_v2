@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
 import { Wallet } from '@lucide/vue';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import FormModal from '@/components/forms/FormModal.vue';
 import PageContent from '@/components/layout/PageContent.vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
@@ -53,7 +53,7 @@ const payForm = useForm({
     numero_operacion: '',
 });
 
-const paymentMethodId = {
+const paymentMethodId = computed({
     get: () =>
         payForm.payment_method_id !== null
             ? String(payForm.payment_method_id)
@@ -61,7 +61,7 @@ const paymentMethodId = {
     set: (value: string | undefined) => {
         payForm.payment_method_id = value ? Number(value) : null;
     },
-};
+});
 
 function submitPayment() {
     payForm.post(`/alquileres/reservas/${props.rental.id}/pago`, {

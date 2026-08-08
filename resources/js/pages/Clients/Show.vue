@@ -72,10 +72,7 @@ defineOptions({
         breadcrumbs: [
             { title: 'Dashboard', href: '/dashboard' },
             { title: 'Clientes', href: '/clientes' },
-            {
-                title: `${props.cliente.nombres} ${props.cliente.apellidos}`,
-                href: `/clientes/${props.cliente.id}`,
-            },
+            { title: 'Detalle', href: '/clientes' },
         ],
     },
 });

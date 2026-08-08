@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
 import { UserPlus } from '@lucide/vue';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import DataListCard from '@/components/data/DataListCard.vue';
 import DataTable from '@/components/data/DataTable.vue';
 import FormModal from '@/components/forms/FormModal.vue';
@@ -57,7 +57,7 @@ const createForm = useForm({
     objetivo_personal: '',
 });
 
-const templateId = {
+const templateId = computed({
     get: () =>
         createForm.routine_template_id !== null
             ? String(createForm.routine_template_id)
@@ -65,9 +65,9 @@ const templateId = {
     set: (value: string | undefined) => {
         createForm.routine_template_id = value ? Number(value) : null;
     },
-};
+});
 
-const clienteId = {
+const clienteId = computed({
     get: () =>
         createForm.cliente_id !== null
             ? String(createForm.cliente_id)
@@ -75,7 +75,7 @@ const clienteId = {
     set: (value: string | undefined) => {
         createForm.cliente_id = value ? Number(value) : null;
     },
-};
+});
 
 function submitCreate() {
     createForm.post('/bienestar/entrenamiento/rutinas-cliente', {

@@ -26,7 +26,7 @@ defineOptions({
         breadcrumbs: [
             { title: 'Dashboard', href: '/dashboard' },
             { title: 'Analítica', href: '/analitica' },
-            { title: props.title, href: `/analitica/reportes/${props.reportKey}` },
+            { title: 'Reporte', href: '/analitica' },
         ],
     },
 });

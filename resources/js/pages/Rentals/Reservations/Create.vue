@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import PageContent from '@/components/layout/PageContent.vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -45,19 +46,19 @@ const form = useForm({
     observaciones: '',
 });
 
-const spaceId = {
+const spaceId = computed({
     get: () => (form.rentable_space_id !== null ? String(form.rentable_space_id) : undefined),
     set: (value: string | undefined) => {
         form.rentable_space_id = value ? Number(value) : null;
     },
-};
+});
 
-const clienteId = {
+const clienteId = computed({
     get: () => (form.cliente_id !== null ? String(form.cliente_id) : undefined),
     set: (value: string | undefined) => {
         form.cliente_id = value ? Number(value) : null;
     },
-};
+});
 
 function submit() {
     form.post('/alquileres/reservas');

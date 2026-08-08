@@ -142,11 +142,11 @@ function submitEdit() {
                     </Select>
                 </div>
                 <div class="flex items-center gap-2">
-                    <Switch v-model:checked="editEnabled" />
+                    <Switch v-model="editEnabled" />
                     <Label>Acceso habilitado</Label>
                 </div>
                 <div class="flex items-center gap-2">
-                    <Switch v-model:checked="editVerified" />
+                    <Switch v-model="editVerified" />
                     <Label>Inventario verificado</Label>
                 </div>
             </div>
