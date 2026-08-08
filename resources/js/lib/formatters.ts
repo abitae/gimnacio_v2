@@ -50,6 +50,21 @@ export function formatDocumento(
     return `${tipo.toUpperCase()} ${numero}`;
 }
 
+export function formatClienteOption(cliente: {
+    codigo_cliente: number;
+    nombres: string;
+    apellidos: string;
+    numero_documento?: string | null;
+}): string {
+    const nombre = `${cliente.nombres} ${cliente.apellidos}`.trim();
+
+    if (cliente.numero_documento) {
+        return `${cliente.codigo_cliente} · ${nombre} · ${cliente.numero_documento}`;
+    }
+
+    return `${cliente.codigo_cliente} · ${nombre}`;
+}
+
 export function clienteEstadoLabel(estado: ClienteEstado): string {
     const labels: Record<ClienteEstado, string> = {
         activo: 'Activo',

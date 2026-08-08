@@ -72,6 +72,15 @@ class EnsureSucursalContext
             return $query->orderBy('nombre')->get();
         }
 
+        $pivotIds = $user->sucursales()->pluck('sucursales.id');
+
+        if ($pivotIds->isNotEmpty()) {
+            return $query
+                ->whereIn('id', $pivotIds)
+                ->orderBy('nombre')
+                ->get();
+        }
+
         if ($user->empresa_id) {
             return $query
                 ->where('empresa_id', $user->empresa_id)

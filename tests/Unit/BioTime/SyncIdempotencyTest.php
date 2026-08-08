@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 
 it('does not duplicate asistencia when the same transaction is synced twice', function () {
     $sucursal = biotimeSucursal('idem');
-    $cliente = Cliente::factory()->create(['sucursal_id' => $sucursal->id, 'codigo' => 'IDEM-01']);
+    $cliente = Cliente::factory()->create(['sucursal_id' => $sucursal->id, 'codigo_cliente' => fake()->unique()->numberBetween(1000, 9999)]);
 
     BioTimeDevice::query()->create([
         'sucursal_id' => $sucursal->id,

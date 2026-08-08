@@ -3,6 +3,7 @@ import type { ClienteFormShape } from '@/components/forms/ClienteFormFields.vue'
 
 export function emptyClienteForm(): ClienteFormShape {
     return {
+        codigo_cliente: '',
         tipo_documento: 'dni',
         numero_documento: '',
         nombres: '',
@@ -15,11 +16,15 @@ export function emptyClienteForm(): ClienteFormShape {
         estado: 'activo',
         notas: '',
         origen: '',
+        vendedor_id: '',
+        trainer_id: '',
+        nutricionista_id: '',
     };
 }
 
 export function clienteToForm(cliente: Cliente): ClienteFormShape {
     return {
+        codigo_cliente: cliente.codigo_cliente,
         tipo_documento: cliente.tipo_documento,
         numero_documento: cliente.numero_documento,
         nombres: cliente.nombres,
@@ -32,6 +37,9 @@ export function clienteToForm(cliente: Cliente): ClienteFormShape {
         estado: cliente.estado as ClienteEstado,
         notas: cliente.notas ?? '',
         origen: cliente.origen ?? '',
+        vendedor_id: cliente.vendedor_id ?? '',
+        trainer_id: cliente.trainer_id ?? '',
+        nutricionista_id: cliente.nutricionista_id ?? '',
     };
 }
 

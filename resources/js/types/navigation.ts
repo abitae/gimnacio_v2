@@ -10,6 +10,8 @@ export type NavItem = {
     href: NonNullable<InertiaLinkProps['href']>;
     /** Clave Lucide definida en NavigationCatalog / navIcons.ts */
     icon?: string;
+    /** Submódulo dentro de un grupo (p. ej. Administración → Plataforma) */
+    section?: string;
     isActive?: boolean;
     enabled?: boolean;
     permission?: string | null;

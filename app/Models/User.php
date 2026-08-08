@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Domains\Hr\Models\Empleado;
 use App\Domains\Shared\Models\Empresa;
 use App\Domains\Shared\Models\Sucursal;
 use Database\Factories\UserFactory;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -70,5 +72,19 @@ class User extends Authenticatable implements PasskeyUser
     public function sucursales(): BelongsToMany
     {
         return $this->belongsToMany(Sucursal::class, 'sucursal_user')->withTimestamps();
+    }
+
+    public function empleado(): HasOne
+    {
+        return $this->hasOne(Empleado::class);
+    }
+
+    public function esPersonalDeSucursal(int $sucursalId): bool
+    {
+        if ((int) $this->sucursal_id === $sucursalId) {
+            return true;
+        }
+
+        return $this->sucursales()->where('sucursales.id', $sucursalId)->exists();
     }
 }

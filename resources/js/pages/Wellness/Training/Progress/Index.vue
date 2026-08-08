@@ -7,6 +7,7 @@ import DataTable from '@/components/data/DataTable.vue';
 import PageContent from '@/components/layout/PageContent.vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
 import { Button } from '@/components/ui/button';
+import { formatClienteOption } from '@/lib/formatters';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -73,7 +74,7 @@ function buscar() {
                             :key="cliente.id"
                             :value="String(cliente.id)"
                         >
-                            {{ cliente.nombres }} {{ cliente.apellidos }}
+                            {{ formatClienteOption(cliente) }}
                         </SelectItem>
                     </SelectContent>
                 </Select>

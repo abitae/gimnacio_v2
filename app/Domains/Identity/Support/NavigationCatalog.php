@@ -6,8 +6,10 @@ use App\Models\User;
 
 final class NavigationCatalog
 {
+    private const ADMIN_GROUP_TITLE = 'Administración';
+
     /**
-     * @return list<array{title: string, icon: string, items: list<array{title: string, permission: string|null, href: string, enabled: bool, icon: string}>}>
+     * @return list<array{title: string, icon: string, items: list<array{title: string, permission: string|null, href: string, enabled: bool, icon: string, section?: string, super_only?: bool}>}>
      */
     public static function groups(): array
     {
@@ -30,10 +32,10 @@ final class NavigationCatalog
                 'icon' => 'briefcase',
                 'items' => [
                     self::itemEnabled('Checking', 'checking.ver', 'scan-line', '/operaciones/checking'),
+                    self::itemEnabled('Asistencia personal', 'asistencia_empleado.ver', 'user-check', '/operaciones/personal/asistencia'),
                     self::itemEnabled('Caja', 'caja.ver', 'wallet', '/operaciones/caja'),
                     self::itemEnabled('POS', 'punto_venta.ver', 'shopping-cart', '/operaciones/pos'),
                     self::itemEnabled('CxC', 'punto_venta.ver', 'receipt', '/operaciones/cxc'),
-                    self::itemEnabled('Cupones', 'cupon.ver', 'ticket', '/operaciones/cupones'),
                     self::itemEnabled('BioTime', 'biotime.ver', 'fingerprint', '/biotime'),
                 ],
             ],
@@ -42,9 +44,7 @@ final class NavigationCatalog
                 'icon' => 'users',
                 'items' => [
                     self::itemEnabled('Clientes', 'cliente.ver', 'users', '/clientes'),
-                    self::itemEnabled('Membresías', 'membresia.ver', 'credit-card', '/catalogo/membresias'),
                     self::itemEnabled('Matrículas', 'matricula_cliente.ver', 'clipboard-list', '/matriculas'),
-                    self::itemEnabled('Clases', 'clase.ver', 'calendar-days', '/catalogo/clases'),
                 ],
             ],
             [
@@ -52,7 +52,7 @@ final class NavigationCatalog
                 'icon' => 'heart-pulse',
                 'items' => [
                     self::itemEnabled('Nutrición', 'gestion_nutricional.ver', 'heart-pulse', '/bienestar/nutricion/evaluaciones'),
-                    self::itemEnabled('Ejercicios/Rutinas', 'ejercicio_rutina.ver', 'dumbbell', '/bienestar/entrenamiento/ejercicios'),
+                    self::itemEnabled('Entrenamiento', 'ejercicio_rutina.ver', 'dumbbell', '/bienestar/entrenamiento/sesiones'),
                 ],
             ],
             [
@@ -68,13 +68,12 @@ final class NavigationCatalog
                 ],
             ],
             [
-                'title' => 'Recursos',
-                'icon' => 'package',
+                'title' => 'Alquileres',
+                'icon' => 'building',
                 'items' => [
-                    self::itemEnabled('Productos', 'producto.ver', 'package', '/catalogo/productos'),
-                    self::itemEnabled('Servicios', 'servicio.ver', 'wrench', '/catalogo/servicios'),
-                    self::itemEnabled('Categorías', 'categoria_producto.ver', 'tags', '/catalogo/categorias'),
-                    self::itemEnabled('Alquileres', 'alquiler.ver', 'building', '/alquileres/espacios'),
+                    self::itemEnabled('Calendario', 'alquiler.ver', 'calendar-days', '/alquileres/calendario'),
+                    self::itemEnabled('Operaciones hoy', 'alquiler.ver', 'clipboard-list', '/alquileres/operaciones/hoy'),
+                    self::itemEnabled('Ingresos', 'alquiler.ver', 'bar-chart-3', '/alquileres/ingresos'),
                 ],
             ],
             [
@@ -85,28 +84,15 @@ final class NavigationCatalog
                 ],
             ],
             [
-                'title' => 'Administración',
+                'title' => self::ADMIN_GROUP_TITLE,
                 'icon' => 'shield',
-                'items' => [
-                    self::itemEnabled('Usuarios', 'usuario.ver', 'user-cog', '/admin/usuarios'),
-                    self::itemEnabled('Roles', 'rol.ver', 'shield-check', '/admin/roles'),
-                    self::itemEnabled('Empleados', 'empleado.ver', 'user-round', '/admin/empleados'),
-                    self::itemEnabled('Métodos de pago', 'metodo_pago.ver', 'credit-card', '/admin/metodos-pago'),
-                ],
-            ],
-            [
-                'title' => 'Super administración',
-                'icon' => 'crown',
-                'items' => [
-                    self::itemSuperAdmin('Empresa', 'building-2', '/admin/empresa'),
-                    self::item('Importación', 'importacion.ver', 'upload'),
-                ],
+                'items' => [],
             ],
         ];
     }
 
     /**
-     * @return list<array{title: string, icon: string, items: list<array{title: string, permission: string|null, href: string, enabled: bool, icon: string}>}>
+     * @return list<array{title: string, icon: string, items: list<array{title: string, permission: string|null, href: string, enabled: bool, icon: string, section?: string, super_only?: bool}>}>
      */
     public static function forUser(User $user): array
     {
@@ -115,6 +101,28 @@ final class NavigationCatalog
         $groups = [];
 
         foreach (self::groups() as $group) {
+            if ($group['title'] === self::ADMIN_GROUP_TITLE) {
+                if (! AdminCatalog::userHasAccess($user)) {
+                    continue;
+                }
+
+                $groups[] = [
+                    'title' => $group['title'],
+                    'icon' => $group['icon'],
+                    'items' => [
+                        [
+                            'title' => 'Panel',
+                            'permission' => null,
+                            'href' => '/admin',
+                            'enabled' => true,
+                            'icon' => 'shield',
+                        ],
+                    ],
+                ];
+
+                continue;
+            }
+
             $items = [];
 
             foreach ($group['items'] as $item) {
@@ -146,7 +154,7 @@ final class NavigationCatalog
     }
 
     /**
-     * @return array{title: string, permission: string, href: string, enabled: bool, icon: string}
+     * @return array{title: string, permission: string, href: string, enabled: bool, icon: string, super_only: bool}
      */
     private static function item(
         string $title,
@@ -166,22 +174,7 @@ final class NavigationCatalog
     }
 
     /**
-     * @return array{title: string, permission: null, href: string, enabled: bool, icon: string, super_only: bool}
-     */
-    private static function itemSuperAdmin(string $title, string $icon, string $href): array
-    {
-        return [
-            'title' => $title,
-            'permission' => null,
-            'href' => $href,
-            'enabled' => true,
-            'icon' => $icon,
-            'super_only' => true,
-        ];
-    }
-
-    /**
-     * @return array{title: string, permission: string, href: string, enabled: bool, icon: string}
+     * @return array{title: string, permission: string, href: string, enabled: bool, icon: string, super_only: bool}
      */
     private static function itemEnabled(
         string $title,

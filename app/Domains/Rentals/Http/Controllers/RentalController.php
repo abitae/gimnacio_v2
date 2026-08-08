@@ -49,7 +49,7 @@ class RentalController extends Controller
             'clientes' => Cliente::query()
                 ->orderBy('apellidos')
                 ->orderBy('nombres')
-                ->get(['id', 'nombres', 'apellidos', 'numero_documento']),
+                ->get(['id', 'codigo_cliente', 'nombres', 'apellidos', 'numero_documento']),
             'prefill' => $request->only(['rentable_space_id', 'fecha', 'hora_inicio', 'hora_fin']),
             'quote' => $quote,
         ]);

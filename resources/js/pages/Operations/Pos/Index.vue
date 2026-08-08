@@ -14,7 +14,7 @@ import { Card, CardContent } from '@/components/ui/card';
 
 type CatalogItem = { id: number; nombre: string; precio_venta?: string; precio?: string; stock_actual?: number };
 type PaymentMethod = { id: number; nombre: string };
-type ClienteResult = { id: number; nombre_completo: string; numero_documento: string; deuda_total: string };
+type ClienteResult = { id: number; codigo_cliente: number; nombre_completo: string; numero_documento: string; deuda_total: string };
 
 defineOptions({
     layout: {
@@ -336,7 +336,7 @@ function confirmarVenta() {
                     <input
                         v-model="clienteQuery"
                         type="search"
-                        placeholder="Buscar por nombre o documento"
+                        placeholder="Buscar por código, nombre o documento"
                         class="flex-1 rounded border px-3 py-2 text-sm"
                         @keyup.enter="buscarCliente"
                     />
@@ -349,7 +349,7 @@ function confirmarVenta() {
                         class="cursor-pointer px-3 py-2 text-sm hover:bg-muted"
                         @click="seleccionarCliente(c)"
                     >
-                        {{ c.nombre_completo }} · {{ c.numero_documento }}
+                        {{ c.codigo_cliente }} · {{ c.nombre_completo }} · {{ c.numero_documento }}
                         <span class="text-muted-foreground">· Deuda S/ {{ c.deuda_total }}</span>
                     </li>
                 </ul>

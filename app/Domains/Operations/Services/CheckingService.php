@@ -29,11 +29,8 @@ final class CheckingService
 
         return Cliente::query()
             ->where('estado', 'activo')
-            ->where(function ($query) use ($termino): void {
-                $query->where('numero_documento', 'like', "%{$termino}%")
-                    ->orWhere('nombres', 'like', "%{$termino}%")
-                    ->orWhere('apellidos', 'like', "%{$termino}%");
-            })
+            ->search($termino)
+            ->orderByRaw('CASE WHEN codigo_cliente = ? THEN 0 ELSE 1 END', [$termino])
             ->orderBy('apellidos')
             ->limit($limite)
             ->get();

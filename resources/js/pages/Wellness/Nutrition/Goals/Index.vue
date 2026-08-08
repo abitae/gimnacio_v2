@@ -10,6 +10,7 @@ import PageHeader from '@/components/layout/PageHeader.vue';
 import PaginationLinks from '@/components/PaginationLinks.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { formatClienteOption } from '@/lib/formatters';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -26,7 +27,6 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { formatDate } from '@/lib/formatters';
 import type { ClienteOption, PaginatedGoals } from '@/types/wellness';
 
 defineOptions({
@@ -150,7 +150,7 @@ function submitCreate() {
                                 :key="cliente.id"
                                 :value="String(cliente.id)"
                             >
-                                {{ cliente.nombres }} {{ cliente.apellidos }}
+                                {{ formatClienteOption(cliente) }}
                             </SelectItem>
                         </SelectContent>
                     </Select>

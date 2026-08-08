@@ -19,8 +19,21 @@ export type ClienteEstado = 'activo' | 'inactivo' | 'moroso';
 export type TipoDocumento = 'dni' | 'ce' | 'pasaporte';
 export type Sexo = 'masculino' | 'femenino';
 
+export type StaffOption = {
+    id: number;
+    name: string;
+    email: string;
+};
+
+export type StaffOptions = {
+    vendedores: StaffOption[];
+    trainers: StaffOption[];
+    nutricionistas: StaffOption[];
+};
+
 export type Cliente = {
     id: number;
+    codigo_cliente: number;
     tipo_documento: TipoDocumento;
     numero_documento: string;
     nombres: string;
@@ -33,6 +46,12 @@ export type Cliente = {
     estado: ClienteEstado;
     notas: string | null;
     origen: string | null;
+    vendedor_id?: number | null;
+    trainer_id?: number | null;
+    nutricionista_id?: number | null;
+    vendedor?: StaffOption | null;
+    trainer?: StaffOption | null;
+    nutricionista?: StaffOption | null;
     nombre_completo?: string;
     enrollments?: Enrollment[];
 };
@@ -109,4 +128,9 @@ export type Enrollment = {
     pagos?: unknown[];
 };
 
-export type ClienteOption = Pick<Cliente, 'id' | 'nombres' | 'apellidos'>;
+export type ClienteOption = Pick<
+    Cliente,
+    'id' | 'codigo_cliente' | 'nombres' | 'apellidos'
+> & {
+    numero_documento?: string;
+};

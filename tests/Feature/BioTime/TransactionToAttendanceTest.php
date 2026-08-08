@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 it('creates BioTime attendance when a transaction is linked to a client', function () {
     $sucursal = biotimeSucursal('tx-sede');
     $cliente = Cliente::factory()->create([
-        'codigo' => 'C002',
+        'codigo_cliente' => 1002,
         'sucursal_id' => $sucursal->id,
     ]);
 
@@ -27,7 +27,7 @@ it('creates BioTime attendance when a transaction is linked to a client', functi
 
     app(SyncService::class)->process('transactions', '2026-05-28 16:00:00', [[
         'id' => 100,
-        'emp_code' => 'C002',
+        'emp_code' => '1002',
         'punch_time' => '2026-05-28 08:00:00',
         'punch_state' => '1',
         'terminal_sn' => 'SN-TX-IN',
@@ -39,7 +39,7 @@ it('creates BioTime attendance when a transaction is linked to a client', functi
 
 it('uses terminal access_role for entry/exit and ignores punch_state', function () {
     $sucursal = biotimeSucursal('role-sede');
-    $cliente = Cliente::factory()->create(['codigo' => 'ROLE-01', 'sucursal_id' => $sucursal->id]);
+    $cliente = Cliente::factory()->create(['codigo_cliente' => 2001, 'sucursal_id' => $sucursal->id]);
 
     BioTimeDevice::query()->create([
         'sucursal_id' => $sucursal->id,
@@ -59,7 +59,7 @@ it('uses terminal access_role for entry/exit and ignores punch_state', function 
 
     $svc->process('transactions', '2026-07-16 10:00:00', [[
         'id' => 2001,
-        'emp_code' => 'ROLE-01',
+        'emp_code' => '2001',
         'punch_time' => '2026-07-16 10:00:00',
         'punch_state' => '1',
         'terminal_sn' => 'SN-IN',
@@ -70,7 +70,7 @@ it('uses terminal access_role for entry/exit and ignores punch_state', function 
 
     $svc->process('transactions', '2026-07-16 11:00:00', [[
         'id' => 2002,
-        'emp_code' => 'ROLE-01',
+        'emp_code' => '2001',
         'punch_time' => '2026-07-16 11:00:00',
         'terminal_sn' => 'SN-OUT',
     ]], (string) Str::uuid(), $sucursal->id);
@@ -80,7 +80,7 @@ it('uses terminal access_role for entry/exit and ignores punch_state', function 
 
 it('skips asistencia when terminal has no access_role', function () {
     $sucursal = biotimeSucursal('norole-sede');
-    $cliente = Cliente::factory()->create(['codigo' => 'NOROLE-01', 'sucursal_id' => $sucursal->id]);
+    $cliente = Cliente::factory()->create(['codigo_cliente' => 3001, 'sucursal_id' => $sucursal->id]);
 
     BioTimeDevice::query()->create([
         'sucursal_id' => $sucursal->id,
@@ -91,7 +91,7 @@ it('skips asistencia when terminal has no access_role', function () {
 
     app(SyncService::class)->process('transactions', '2026-07-16 10:00:00', [[
         'id' => 4001,
-        'emp_code' => 'NOROLE-01',
+        'emp_code' => '3001',
         'punch_time' => '2026-07-16 10:00:00',
         'terminal_sn' => 'SN-NONE',
     ]], (string) Str::uuid(), $sucursal->id);

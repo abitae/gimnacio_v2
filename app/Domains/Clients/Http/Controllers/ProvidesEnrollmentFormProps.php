@@ -22,7 +22,7 @@ trait ProvidesEnrollmentFormProps
             'clientes' => Cliente::query()
                 ->orderBy('apellidos')
                 ->orderBy('nombres')
-                ->get(['id', 'nombres', 'apellidos']),
+                ->get(['id', 'codigo_cliente', 'nombres', 'apellidos']),
             'membresias' => Membresia::query()
                 ->where('activa', true)
                 ->orderBy('nombre')

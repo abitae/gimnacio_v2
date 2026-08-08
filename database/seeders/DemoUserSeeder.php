@@ -68,6 +68,7 @@ class DemoUserSeeder extends Seeder
             );
 
             $user->syncRoles([$data['role']]);
+            $user->sucursales()->syncWithoutDetaching([$sucursal->id]);
         }
     }
 }

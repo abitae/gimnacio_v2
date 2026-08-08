@@ -20,13 +20,14 @@ class NutritionEvaluationController extends Controller
         Gate::authorize('viewAny', NutritionGate::class);
 
         $query = EvaluacionMedidasNutricion::query()
-            ->with(['cliente:id,nombres,apellidos', 'evaluadoPor:id,name'])
+            ->with(['cliente:id,codigo_cliente,nombres,apellidos', 'evaluadoPor:id,name'])
             ->orderByDesc('created_at');
 
         if ($request->filled('search')) {
             $term = $request->string('search');
             $query->whereHas('cliente', function ($inner) use ($term): void {
-                $inner->where('nombres', 'like', "%{$term}%")
+                $inner->where('codigo_cliente', 'like', "%{$term}%")
+                    ->orWhere('nombres', 'like', "%{$term}%")
                     ->orWhere('apellidos', 'like', "%{$term}%")
                     ->orWhere('numero_documento', 'like', "%{$term}%");
             });
@@ -38,7 +39,7 @@ class NutritionEvaluationController extends Controller
             'clientes' => Cliente::query()
                 ->orderBy('apellidos')
                 ->orderBy('nombres')
-                ->get(['id', 'nombres', 'apellidos', 'numero_documento']),
+                ->get(['id', 'codigo_cliente', 'nombres', 'apellidos', 'numero_documento']),
         ]);
     }
 

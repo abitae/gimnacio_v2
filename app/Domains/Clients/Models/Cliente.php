@@ -5,7 +5,9 @@ namespace App\Domains\Clients\Models;
 use App\Domains\Clients\Services\DebtResolver;
 use App\Domains\Shared\Concerns\BelongsToSucursal;
 use App\Domains\Shared\Models\Sucursal;
+use App\Models\User;
 use Database\Factories\ClienteFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,9 +24,9 @@ class Cliente extends Model
     protected $fillable = [
         'sucursal_id',
         'tipo_documento',
-        'numero_documento',
-        'codigo',
+        'codigo_cliente',
         'biotime_id',
+        'numero_documento',
         'nombres',
         'apellidos',
         'email',
@@ -37,6 +39,9 @@ class Cliente extends Model
         'notas',
         'origen',
         'lead_origen_id',
+        'vendedor_id',
+        'trainer_id',
+        'nutricionista_id',
         'v1_id',
     ];
 
@@ -45,6 +50,7 @@ class Cliente extends Model
         return [
             'fecha_nacimiento' => 'date',
             'biotime_id' => 'integer',
+            'codigo_cliente' => 'integer',
         ];
     }
 
@@ -53,9 +59,88 @@ class Cliente extends Model
         return ClienteFactory::new();
     }
 
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        $term = trim((string) $term);
+
+        if ($term === '') {
+            return $query;
+        }
+
+        return $query->where(function (Builder $inner) use ($term): void {
+            if (ctype_digit($term)) {
+                $inner->where('codigo_cliente', (int) $term)
+                    ->orWhereRaw('CAST(codigo_cliente AS CHAR) LIKE ?', ["%{$term}%"]);
+            }
+
+            $inner->orWhere('numero_documento', 'like', "%{$term}%")
+                ->orWhere('nombres', 'like', "%{$term}%")
+                ->orWhere('apellidos', 'like', "%{$term}%")
+                ->orWhereRaw("CONCAT(nombres, ' ', apellidos) LIKE ?", ["%{$term}%"]);
+        });
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeFilterStaff(
+        Builder $query,
+        ?int $vendedorId = null,
+        ?int $trainerId = null,
+        ?int $nutricionistaId = null,
+    ): Builder {
+        if ($vendedorId !== null) {
+            $query->where('vendedor_id', $vendedorId);
+        }
+
+        if ($trainerId !== null) {
+            $query->where('trainer_id', $trainerId);
+        }
+
+        if ($nutricionistaId !== null) {
+            $query->where('nutricionista_id', $nutricionistaId);
+        }
+
+        return $query;
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeOrderByCodigo(Builder $query, string $direction = 'asc'): Builder
+    {
+        $direction = strtolower($direction) === 'desc' ? 'desc' : 'asc';
+
+        return $query
+            ->orderBy('codigo_cliente', $direction)
+            ->orderBy('apellidos')
+            ->orderBy('nombres');
+    }
+
     public function sucursal(): BelongsTo
     {
         return $this->belongsTo(Sucursal::class);
+    }
+
+    public function vendedor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'vendedor_id');
+    }
+
+    public function trainer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'trainer_id');
+    }
+
+    public function nutricionista(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'nutricionista_id');
     }
 
     public function enrollments(): HasMany

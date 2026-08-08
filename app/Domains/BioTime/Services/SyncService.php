@@ -366,7 +366,7 @@ final class SyncService
 
     private function findClienteByCodigo(string $codigo, ?int $sucursalId): ?Cliente
     {
-        $query = Cliente::query()->withoutGlobalScope('sucursal')->where('codigo', $codigo);
+        $query = Cliente::query()->withoutGlobalScope('sucursal')->where('codigo_cliente', $codigo);
 
         if ($sucursalId !== null) {
             return (clone $query)->where('sucursal_id', $sucursalId)->first();

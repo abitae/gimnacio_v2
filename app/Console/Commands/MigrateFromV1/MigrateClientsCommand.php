@@ -34,6 +34,7 @@ class MigrateClientsCommand extends BaseMigrateFromV1Command
                 $payload = [
                     'sucursal_id' => $row->sucursal_id ?? 1,
                     'tipo_documento' => strtolower((string) ($row->tipo_documento ?? 'dni')),
+                    'codigo_cliente' => (int) ($row->codigo_cliente ?? $row->id),
                     'numero_documento' => (string) $row->numero_documento,
                     'nombres' => (string) $row->nombres,
                     'apellidos' => (string) $row->apellidos,

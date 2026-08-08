@@ -46,7 +46,7 @@ class TrainingProgressController extends Controller
             'clientes' => Cliente::query()
                 ->orderBy('apellidos')
                 ->orderBy('nombres')
-                ->get(['id', 'nombres', 'apellidos', 'numero_documento']),
+                ->get(['id', 'codigo_cliente', 'nombres', 'apellidos', 'numero_documento']),
             'filters' => $request->only(['cliente_id']),
         ]);
     }

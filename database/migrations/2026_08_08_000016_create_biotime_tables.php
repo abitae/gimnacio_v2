@@ -8,14 +8,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('clientes', function (Blueprint $table): void {
-            $table->string('codigo', 50)->nullable()->after('numero_documento');
-            $table->unsignedBigInteger('biotime_id')->nullable()->after('codigo');
-
-            $table->unique(['sucursal_id', 'codigo'], 'clientes_sucursal_codigo_unique');
-            $table->unique(['sucursal_id', 'biotime_id'], 'clientes_sucursal_biotime_unique');
-        });
-
         Schema::create('bio_time_sucursal_settings', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('sucursal_id')->unique()->constrained('sucursales')->cascadeOnDelete();
@@ -243,10 +235,5 @@ return new class extends Migration
         Schema::dropIfExists('bio_time_departments');
         Schema::dropIfExists('bio_time_sucursal_settings');
 
-        Schema::table('clientes', function (Blueprint $table): void {
-            $table->dropUnique('clientes_sucursal_codigo_unique');
-            $table->dropUnique('clientes_sucursal_biotime_unique');
-            $table->dropColumn(['codigo', 'biotime_id']);
-        });
     }
 };

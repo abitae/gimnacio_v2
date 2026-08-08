@@ -3,6 +3,7 @@
 namespace App\Domains\Hr\Models;
 
 use App\Domains\Shared\Concerns\BelongsToSucursal;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -15,6 +16,8 @@ class EmpleadoAsistencia extends Model
         'sucursal_id',
         'fecha_entrada',
         'fecha_salida',
+        'origen',
+        'registrada_por',
         'observaciones',
     ];
 
@@ -29,5 +32,10 @@ class EmpleadoAsistencia extends Model
     public function empleado(): BelongsTo
     {
         return $this->belongsTo(Empleado::class);
+    }
+
+    public function registrador(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'registrada_por');
     }
 }

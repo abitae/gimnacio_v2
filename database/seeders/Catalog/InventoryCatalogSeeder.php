@@ -1,37 +1,42 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\Seeders\Catalog;
 
 use App\Domains\Operations\Models\CategoriaProducto;
 use App\Domains\Operations\Models\DiscountCoupon;
 use App\Domains\Operations\Models\Producto;
 use App\Domains\Operations\Models\Servicio;
-use App\Domains\Shared\Models\Sucursal;
+use Database\Seeders\Concerns\SeedsEachSucursal;
 use Illuminate\Database\Seeder;
 
-class OperationsDemoSeeder extends Seeder
+class InventoryCatalogSeeder extends Seeder
 {
+    use SeedsEachSucursal;
+
     public function run(): void
     {
-        Sucursal::query()->each(function (Sucursal $sucursal): void {
-            session(['sucursal_id' => $sucursal->id]);
+        $this->eachSucursal(function ($sucursal): void {
+            $categorias = [];
 
-            $categoria = CategoriaProducto::query()->firstOrCreate(
-                ['sucursal_id' => $sucursal->id, 'nombre' => 'General'],
-                ['estado' => 'activo'],
-            );
+            foreach (['General', 'Bebidas', 'Suplementos'] as $nombre) {
+                $categorias[$nombre] = CategoriaProducto::query()->firstOrCreate(
+                    ['sucursal_id' => $sucursal->id, 'nombre' => $nombre],
+                    ['estado' => 'activo'],
+                );
+            }
 
             $productos = [
-                ['codigo' => 'AGUA-500', 'nombre' => 'Agua 500ml', 'precio' => 2.50, 'stock' => 100],
-                ['codigo' => 'PROT-60', 'nombre' => 'Proteína barra', 'precio' => 8.00, 'stock' => 40],
-                ['codigo' => 'TOALLA', 'nombre' => 'Toalla alquiler', 'precio' => 3.00, 'stock' => 30],
+                ['codigo' => 'AGUA-500', 'nombre' => 'Agua 500ml', 'categoria' => 'Bebidas', 'precio' => 2.50, 'stock' => 100],
+                ['codigo' => 'PROT-60', 'nombre' => 'Proteína barra', 'categoria' => 'Suplementos', 'precio' => 8.00, 'stock' => 40],
+                ['codigo' => 'TOALLA', 'nombre' => 'Toalla alquiler', 'categoria' => 'General', 'precio' => 3.00, 'stock' => 30],
+                ['codigo' => 'SHAKER', 'nombre' => 'Shaker', 'categoria' => 'General', 'precio' => 15.00, 'stock' => 20],
             ];
 
             foreach ($productos as $data) {
                 Producto::query()->firstOrCreate(
                     ['sucursal_id' => $sucursal->id, 'codigo' => $data['codigo']],
                     [
-                        'categoria_id' => $categoria->id,
+                        'categoria_id' => $categorias[$data['categoria']]->id,
                         'nombre' => $data['nombre'],
                         'precio_venta' => $data['precio'],
                         'stock_actual' => $data['stock'],
@@ -44,6 +49,7 @@ class OperationsDemoSeeder extends Seeder
             $servicios = [
                 ['codigo' => 'LOCKER-DIA', 'nombre' => 'Locker por día', 'precio' => 5.00],
                 ['codigo' => 'EVAL-NUTRI', 'nombre' => 'Evaluación nutricional', 'precio' => 35.00],
+                ['codigo' => 'PT-SESION', 'nombre' => 'Sesión personal trainer', 'precio' => 45.00],
             ];
 
             foreach ($servicios as $data) {
@@ -85,7 +91,5 @@ class OperationsDemoSeeder extends Seeder
                 ],
             );
         });
-
-        session()->forget('sucursal_id');
     }
 }

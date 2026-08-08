@@ -34,6 +34,7 @@ import { formatCurrency } from '@/lib/formatters';
 type DebtItem = { type: string; id: number; saldo: string; label: string };
 type ClienteDeuda = {
     id: number;
+    codigo_cliente: number;
     nombre_completo: string;
     numero_documento: string;
     deuda_total: string;
@@ -121,6 +122,7 @@ function submitCollect() {
                 <template #head>
                     <TableHeader>
                         <TableRow>
+                            <TableHead>Código</TableHead>
                             <TableHead>Cliente</TableHead>
                             <TableHead>Documento</TableHead>
                             <TableHead>Concepto</TableHead>
@@ -132,15 +134,16 @@ function submitCollect() {
                 <TableBody>
                     <template v-for="cliente in clientes" :key="cliente.id">
                         <TableRow class="bg-muted/30">
+                            <TableCell class="font-mono text-sm">{{ cliente.codigo_cliente }}</TableCell>
                             <TableCell class="font-medium">{{ cliente.nombre_completo }}</TableCell>
                             <TableCell>{{ cliente.numero_documento }}</TableCell>
-                            <TableCell colspan="2" class="text-right font-semibold">
+                            <TableCell colspan="3" class="text-right font-semibold">
                                 Total {{ formatCurrency(cliente.deuda_total) }}
                             </TableCell>
                             <TableCell />
                         </TableRow>
                         <TableRow v-for="item in cliente.items" :key="`${cliente.id}-${item.type}-${item.id}`">
-                            <TableCell colspan="2" />
+                            <TableCell colspan="3" />
                             <TableCell class="text-sm text-muted-foreground">{{ item.label }}</TableCell>
                             <TableCell class="text-right">{{ formatCurrency(item.saldo) }}</TableCell>
                             <TableCell class="text-right">
@@ -164,7 +167,7 @@ function submitCollect() {
                     v-for="cliente in clientes"
                     :key="cliente.id"
                     :title="cliente.nombre_completo"
-                    :subtitle="cliente.numero_documento"
+                    :subtitle="`${cliente.codigo_cliente} · ${cliente.numero_documento}`"
                 >
                     <p class="mb-3 font-semibold">Deuda {{ formatCurrency(cliente.deuda_total) }}</p>
                     <div

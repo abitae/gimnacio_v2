@@ -192,6 +192,10 @@ final class PermissionCatalog
                 'group' => 'Analítica',
                 'descripcion' => 'Ver reporte de cuotas vencidas.',
             ],
+            'asistencia_empleado.reporte' => [
+                'group' => 'Asistencia de empleados',
+                'descripcion' => 'Ver reporte de asistencia del personal.',
+            ],
         ];
     }
 
@@ -260,6 +264,7 @@ final class PermissionCatalog
                     'empleado.ver',
                     'asistencia_empleado.ver',
                     'asistencia_empleado.crear',
+                    'asistencia_empleado.reporte',
                 ],
             ],
             'vendedor' => [

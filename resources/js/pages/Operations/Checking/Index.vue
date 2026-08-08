@@ -22,6 +22,7 @@ import {
 
 type ClienteResult = {
     id: number;
+    codigo_cliente: number;
     nombre_completo: string;
     numero_documento: string;
     deuda_total: string;
@@ -80,7 +81,7 @@ function registrarSalida(asistenciaId: number) {
                     <input
                         v-model="query"
                         type="search"
-                        placeholder="Buscar cliente..."
+                        placeholder="Buscar por código, nombre o documento..."
                         class="flex-1 rounded border px-3 py-2"
                         @keyup.enter="buscar"
                     />
@@ -98,7 +99,9 @@ function registrarSalida(asistenciaId: number) {
                     >
                         <div>
                             <p class="font-medium">{{ cliente.nombre_completo }}</p>
-                            <p class="text-sm text-muted-foreground">{{ cliente.numero_documento }}</p>
+                            <p class="text-sm text-muted-foreground">
+                                {{ cliente.codigo_cliente }} · {{ cliente.numero_documento }}
+                            </p>
                             <Badge variant="secondary" class="mt-1">Deuda S/ {{ cliente.deuda_total }}</Badge>
                         </div>
                         <Button size="sm" @click="registrarIngreso(cliente.id)">

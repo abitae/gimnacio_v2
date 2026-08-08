@@ -18,9 +18,9 @@ class DatabaseSeeder extends Seeder
             EmpresaSucursalSeeder::class,
             PermissionSeeder::class,
             RoleSeeder::class,
-            CrmStageSeeder::class,
-            OperationsDemoSeeder::class,
             DemoUserSeeder::class,
+            MasterCatalogSeeder::class,
+            ModulesDemoSeeder::class,
         ]);
     }
 }

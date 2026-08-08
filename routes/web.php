@@ -18,6 +18,9 @@ use App\Domains\Crm\Http\Controllers\PipelineController;
 use App\Domains\Crm\Http\Controllers\RetentionController;
 use App\Domains\Crm\Http\Controllers\TaskController;
 use App\Domains\Hr\Http\Controllers\EmployeeController;
+use App\Domains\Hr\Http\Controllers\StaffAttendanceController;
+use App\Domains\Hr\Http\Controllers\StaffController;
+use App\Domains\Identity\Http\Controllers\AdminDashboardController;
 use App\Domains\Identity\Http\Controllers\RoleController;
 use App\Domains\Identity\Http\Controllers\UserController;
 use App\Domains\Operations\Http\Controllers\CajaController;
@@ -66,9 +69,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::prefix('clientes')->name('clients.')->group(function () {
             Route::get('/', [ClienteController::class, 'index'])->name('index');
+            Route::post('/listado', [ClienteController::class, 'updateListState'])->name('index.listado');
             Route::get('/crear', [ClienteController::class, 'create'])->name('create');
             Route::post('/', [ClienteController::class, 'store'])->name('store');
-            Route::get('/{cliente}', [ClienteController::class, 'show'])->name('show');
+            Route::get('/{cliente}', [ClienteController::class, 'show'])->whereNumber('cliente')->name('show');
             Route::get('/{cliente}/editar', [ClienteController::class, 'edit'])->name('edit');
             Route::put('/{cliente}', [ClienteController::class, 'update'])->name('update');
         });
@@ -120,6 +124,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/{asistencia}/salida', [CheckingController::class, 'checkOut'])->name('check-out');
         });
 
+        Route::prefix('operaciones/personal/asistencia')->name('operations.staff-attendance.')->group(function () {
+            Route::get('/', [StaffAttendanceController::class, 'index'])->name('index');
+            Route::get('/buscar', [StaffAttendanceController::class, 'search'])->name('search');
+            Route::get('/reporte', [StaffAttendanceController::class, 'report'])->name('report');
+            Route::post('/ingreso', [StaffAttendanceController::class, 'checkIn'])->name('check-in');
+            Route::post('/{asistencia}/salida', [StaffAttendanceController::class, 'checkOut'])->name('check-out');
+        });
+
         Route::prefix('operaciones/cxc')->name('operations.cxc.')->group(function () {
             Route::get('/', [CxcController::class, 'index'])->name('index');
             Route::post('/cobrar', [CxcController::class, 'collect'])->name('collect');
@@ -133,8 +145,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/validar', [CouponController::class, 'validateCoupon'])->name('validate');
         });
 
+        Route::get('admin', [AdminDashboardController::class, 'index'])
+            ->name('admin.hub');
+
+        Route::prefix('admin/personal')->name('admin.staff.')->group(function () {
+            Route::get('/', [StaffController::class, 'index'])->name('index');
+            Route::post('/empleados', [StaffController::class, 'storeEmpleado'])->name('employees.store');
+            Route::put('/empleados/{empleado}', [StaffController::class, 'updateEmpleado'])->name('employees.update');
+            Route::delete('/empleados/{empleado}', [StaffController::class, 'destroyEmpleado'])->name('employees.destroy');
+            Route::post('/usuarios', [StaffController::class, 'storeUser'])->name('users.store');
+            Route::put('/usuarios/{user}', [StaffController::class, 'updateUser'])->name('users.update');
+            Route::delete('/usuarios/{user}', [StaffController::class, 'destroyUser'])->name('users.destroy');
+        });
+
         Route::prefix('admin/usuarios')->name('admin.users.')->group(function () {
-            Route::get('/', [UserController::class, 'index'])->name('index');
+            Route::get('/', fn () => redirect()->route('admin.staff.index'))->name('index');
             Route::post('/', [UserController::class, 'store'])->name('store');
             Route::put('/{user}', [UserController::class, 'update'])->name('update');
             Route::delete('/{user}', [UserController::class, 'destroy'])->name('destroy');

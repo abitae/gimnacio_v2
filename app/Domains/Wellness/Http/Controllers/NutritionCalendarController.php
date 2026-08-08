@@ -33,7 +33,7 @@ class NutritionCalendarController extends Controller
             'clientes' => Cliente::query()
                 ->orderBy('apellidos')
                 ->orderBy('nombres')
-                ->get(['id', 'nombres', 'apellidos']),
+                ->get(['id', 'codigo_cliente', 'nombres', 'apellidos']),
             'filters' => [
                 'from' => $from->toDateString(),
                 'to' => $to->toDateString(),

@@ -14,7 +14,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { formatCurrency } from '@/lib/formatters';
+import { formatClienteOption, formatCurrency } from '@/lib/formatters';
 import type { ClienteOption } from '@/types';
 import type { RentableSpace } from '@/types/rentals';
 
@@ -103,7 +103,7 @@ function submit() {
                                     :key="cliente.id"
                                     :value="String(cliente.id)"
                                 >
-                                    {{ cliente.apellidos }}, {{ cliente.nombres }}
+                                    {{ formatClienteOption(cliente) }}
                                 </SelectItem>
                             </SelectContent>
                         </Select>

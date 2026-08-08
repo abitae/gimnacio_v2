@@ -7,6 +7,7 @@ use App\Models\User;
 use Database\Factories\EmpleadoFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -23,8 +24,17 @@ class Empleado extends Model
         'documento_tipo',
         'documento_numero',
         'cargo',
+        'telefono',
+        'fecha_ingreso',
         'estado',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'fecha_ingreso' => 'date',
+        ];
+    }
 
     protected static function newFactory(): EmpleadoFactory
     {
@@ -44,5 +54,15 @@ class Empleado extends Model
     public function nombreCompleto(): string
     {
         return trim("{$this->nombres} {$this->apellidos}");
+    }
+
+    protected function nombreCompletoAttribute(): Attribute
+    {
+        return Attribute::get(fn (): string => $this->nombreCompleto());
+    }
+
+    protected function tieneAccesoSistemaAttribute(): Attribute
+    {
+        return Attribute::get(fn (): bool => $this->user_id !== null);
     }
 }

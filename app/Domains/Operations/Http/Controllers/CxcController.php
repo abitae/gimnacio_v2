@@ -30,6 +30,7 @@ class CxcController extends Controller
 
                 return [
                     'id' => $cliente->id,
+                    'codigo_cliente' => $cliente->codigo_cliente,
                     'nombre_completo' => $cliente->nombre_completo,
                     'numero_documento' => $cliente->numero_documento,
                     'deuda_total' => $deuda['total'],

@@ -54,6 +54,7 @@ import type {
     Enrollment,
     Membresia,
     PaymentMethod,
+    StaffOptions,
 } from '@/types/clients';
 import type { WellnessSummary } from '@/types/wellness';
 
@@ -65,6 +66,7 @@ const props = defineProps<{
     clientes: ClienteOption[];
     membresias: Membresia[];
     clases: Clase[];
+    staff_options: StaffOptions;
 }>();
 
 defineOptions({
@@ -236,12 +238,10 @@ onMounted(() => {
         <div class="space-y-2">
             <PageHeader
                 :title="`${cliente.nombres} ${cliente.apellidos}`"
-                :description="
-                    formatDocumento(
-                        cliente.tipo_documento,
-                        cliente.numero_documento,
-                    )
-                "
+                :description="`${cliente.codigo_cliente} · ${formatDocumento(
+                    cliente.tipo_documento,
+                    cliente.numero_documento,
+                )}`"
             >
                 <Button variant="outline" size="sm" @click="openEdit">
                     Editar
@@ -308,6 +308,10 @@ onMounted(() => {
                 </CardHeader>
                 <CardContent class="grid gap-3 px-0 pb-0 text-sm sm:grid-cols-2">
                     <div>
+                        <p class="text-muted-foreground">Código</p>
+                        <p class="font-mono">{{ cliente.codigo_cliente }}</p>
+                    </div>
+                    <div>
                         <p class="text-muted-foreground">Correo</p>
                         <p>{{ cliente.email ?? '—' }}</p>
                     </div>
@@ -322,6 +326,18 @@ onMounted(() => {
                     <div>
                         <p class="text-muted-foreground">Dirección</p>
                         <p>{{ cliente.direccion ?? '—' }}</p>
+                    </div>
+                    <div>
+                        <p class="text-muted-foreground">Vendedor titular</p>
+                        <p>{{ cliente.vendedor?.name ?? '—' }}</p>
+                    </div>
+                    <div>
+                        <p class="text-muted-foreground">Trainer titular</p>
+                        <p>{{ cliente.trainer?.name ?? '—' }}</p>
+                    </div>
+                    <div>
+                        <p class="text-muted-foreground">Nutricionista titular</p>
+                        <p>{{ cliente.nutricionista?.name ?? '—' }}</p>
                     </div>
                 </CardContent>
             </Card>
@@ -576,7 +592,11 @@ onMounted(() => {
             size="xl"
             @submit="submitEdit"
         >
-            <ClienteFormFields :form="editForm" id-prefix="show-edit" />
+            <ClienteFormFields
+                :form="editForm"
+                id-prefix="show-edit"
+                :staff-options="staff_options"
+            />
         </FormModal>
 
         <FormModal

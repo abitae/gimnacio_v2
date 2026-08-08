@@ -115,7 +115,8 @@ const isMembresia = computed(() => props.form.plan_type === 'membresia');
                         :key="cliente.id"
                         :value="String(cliente.id)"
                     >
-                        {{ cliente.nombres }} {{ cliente.apellidos }}
+                        {{ cliente.codigo_cliente }} · {{ cliente.nombres }}
+                        {{ cliente.apellidos }}
                     </SelectItem>
                 </SelectContent>
             </Select>

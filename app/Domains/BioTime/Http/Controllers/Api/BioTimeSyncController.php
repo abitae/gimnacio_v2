@@ -144,9 +144,9 @@ class BioTimeSyncController extends Controller
         $managedClientes = Cliente::query()
             ->withoutGlobalScope('sucursal')
             ->where('sucursal_id', $sucursalId)
-            ->whereNotNull('codigo')
-            ->get(['id', 'codigo'])
-            ->keyBy(fn (Cliente $cliente) => (string) $cliente->codigo);
+            ->whereNotNull('codigo_cliente')
+            ->get(['id', 'codigo_cliente'])
+            ->keyBy(fn (Cliente $cliente) => (string) $cliente->codigo_cliente);
 
         DB::transaction(function () use ($payload, $sucursalId, $managedClientes): void {
             foreach ($payload['devices'] as $row) {

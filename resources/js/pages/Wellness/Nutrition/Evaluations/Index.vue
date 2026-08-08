@@ -26,7 +26,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { formatDate } from '@/lib/formatters';
+import { formatClienteOption, formatDate } from '@/lib/formatters';
 import type { ClienteOption, PaginatedEvaluations } from '@/types/wellness';
 
 defineOptions({
@@ -75,7 +75,7 @@ function submitCreate() {
 
 function clienteLabel(id: number) {
     const c = props.clientes.find((item) => item.id === id);
-    return c ? `${c.nombres} ${c.apellidos}` : `#${id}`;
+    return c ? formatClienteOption(c) : `#${id}`;
 }
 </script>
 
@@ -162,7 +162,7 @@ function clienteLabel(id: number) {
                                 :key="cliente.id"
                                 :value="String(cliente.id)"
                             >
-                                {{ cliente.nombres }} {{ cliente.apellidos }}
+                                {{ formatClienteOption(cliente) }}
                             </SelectItem>
                         </SelectContent>
                     </Select>

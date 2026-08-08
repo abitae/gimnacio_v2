@@ -19,7 +19,7 @@ class ClienteFactory extends Factory
             'sucursal_id' => Sucursal::factory(),
             'tipo_documento' => 'dni',
             'numero_documento' => fake()->unique()->numerify('########'),
-            'codigo' => strtoupper(fake()->unique()->bothify('CLI-####')),
+            'codigo_cliente' => fake()->unique()->numberBetween(100000, 999999999),
             'nombres' => fake()->firstName(),
             'apellidos' => fake()->lastName(),
             'email' => fake()->unique()->safeEmail(),

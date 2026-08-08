@@ -13,6 +13,10 @@ final class UpdateClienteAction
     public function execute(Cliente $cliente, array $data): Cliente
     {
         return DB::transaction(function () use ($cliente, $data): Cliente {
+            if (array_key_exists('codigo_cliente', $data)) {
+                $data['codigo_cliente'] = (int) $data['codigo_cliente'];
+            }
+
             $cliente->update($data);
 
             return $cliente->fresh();

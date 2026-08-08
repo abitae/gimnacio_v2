@@ -61,3 +61,30 @@ test('retorna 403 al intentar fijar sucursal ajena', function () {
     $response->assertForbidden();
     expect(session('sucursal_id'))->toBeNull();
 });
+
+test('usuario con pivot sucursal_user puede elegir sucursales asignadas', function () {
+    $empresa = Empresa::factory()->create();
+    $sucursalA = Sucursal::factory()->create(['empresa_id' => $empresa->id, 'codigo' => 'PVT-A']);
+    $sucursalB = Sucursal::factory()->create(['empresa_id' => $empresa->id, 'codigo' => 'PVT-B']);
+    Sucursal::factory()->create(['empresa_id' => $empresa->id, 'codigo' => 'PVT-C']);
+
+    $user = User::factory()->create([
+        'empresa_id' => $empresa->id,
+        'sucursal_id' => $sucursalA->id,
+    ]);
+    $user->sucursales()->sync([$sucursalA->id, $sucursalB->id]);
+
+    $available = \App\Domains\Shared\Middleware\EnsureSucursalContext::availableSucursales($user);
+
+    expect($available->pluck('id')->all())->toEqualCanonicalizing([
+        $sucursalA->id,
+        $sucursalB->id,
+    ]);
+
+    $response = $this->actingAs($user)->post(route('sucursal.set'), [
+        'sucursal_id' => $sucursalB->id,
+    ]);
+
+    $response->assertRedirect(route('dashboard'));
+    expect(session('sucursal_id'))->toBe($sucursalB->id);
+});

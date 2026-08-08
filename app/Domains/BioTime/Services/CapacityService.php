@@ -133,10 +133,9 @@ final class CapacityService
         return Cliente::query()
             ->withoutGlobalScope('sucursal')
             ->where('sucursal_id', $sucursalId)
-            ->whereNotNull('codigo')
-            ->where('codigo', '!=', '')
+            ->whereNotNull('codigo_cliente')
             ->orderBy('id')
-            ->get(['id', 'codigo'])
+            ->get(['id', 'codigo_cliente'])
             ->map(function (Cliente $cliente) use ($priorityByCliente, $selectedIds): array {
                 $priority = $priorityByCliente->get((int) $cliente->id);
                 $eligible = is_array($priority);
@@ -144,7 +143,7 @@ final class CapacityService
 
                 return [
                     'cliente_id' => (int) $cliente->id,
-                    'emp_code' => (string) $cliente->codigo,
+                    'emp_code' => (string) $cliente->codigo_cliente,
                     'desired_access' => $selected,
                     'priority_at' => $priority['priority_at'] ?? null,
                     'rank' => $priority['rank'] ?? null,
@@ -179,9 +178,8 @@ final class CapacityService
         $codigos = Cliente::query()
             ->withoutGlobalScope('sucursal')
             ->where('sucursal_id', $sucursalId)
-            ->whereNotNull('codigo')
-            ->where('codigo', '!=', '')
-            ->pluck('codigo')
+            ->whereNotNull('codigo_cliente')
+            ->pluck('codigo_cliente')
             ->map(fn ($c) => (string) $c)
             ->all();
 

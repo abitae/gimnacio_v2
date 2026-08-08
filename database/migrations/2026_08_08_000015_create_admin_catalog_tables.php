@@ -26,22 +26,29 @@ return new class extends Migration
             $table->string('documento_tipo', 20)->default('dni');
             $table->string('documento_numero', 20);
             $table->string('cargo', 100)->nullable();
+            $table->string('telefono', 20)->nullable();
+            $table->date('fecha_ingreso')->nullable();
             $table->enum('estado', ['activo', 'inactivo'])->default('activo');
             $table->timestamps();
 
             $table->unique(['sucursal_id', 'documento_numero']);
+            $table->unique('user_id');
+            $table->index(['sucursal_id', 'user_id']);
         });
 
         Schema::create('empleado_asistencias', function (Blueprint $table) {
             $table->id();
             $table->foreignId('empleado_id')->constrained('empleados')->cascadeOnDelete();
             $table->foreignId('sucursal_id')->constrained('sucursales')->restrictOnDelete();
+            $table->enum('origen', ['manual', 'biotime', 'app'])->default('manual');
+            $table->foreignId('registrada_por')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('fecha_entrada');
             $table->timestamp('fecha_salida')->nullable();
             $table->text('observaciones')->nullable();
             $table->timestamps();
 
             $table->index(['empleado_id', 'fecha_entrada']);
+            $table->index(['sucursal_id', 'fecha_entrada']);
         });
 
         Schema::create('producto_stock_movimientos', function (Blueprint $table) {

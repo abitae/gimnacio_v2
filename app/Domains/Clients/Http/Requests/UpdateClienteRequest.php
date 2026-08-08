@@ -2,6 +2,7 @@
 
 namespace App\Domains\Clients\Http\Requests;
 
+use App\Domains\Clients\Rules\StaffBelongsToSucursal;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -22,6 +23,12 @@ class UpdateClienteRequest extends FormRequest
 
         return [
             'tipo_documento' => ['sometimes', Rule::in(['dni', 'ce', 'pasaporte'])],
+            'codigo_cliente' => [
+                'sometimes',
+                'integer',
+                'min:1',
+                Rule::unique('clientes', 'codigo_cliente')->ignore($cliente?->id),
+            ],
             'numero_documento' => [
                 'sometimes',
                 'string',
@@ -43,6 +50,9 @@ class UpdateClienteRequest extends FormRequest
             'notas' => ['nullable', 'string'],
             'origen' => ['nullable', 'string', 'max:100'],
             'lead_origen_id' => ['nullable', 'integer'],
+            'vendedor_id' => ['nullable', 'integer', new StaffBelongsToSucursal($sucursalId, 'vendedor')],
+            'trainer_id' => ['nullable', 'integer', new StaffBelongsToSucursal($sucursalId, 'trainer')],
+            'nutricionista_id' => ['nullable', 'integer', new StaffBelongsToSucursal($sucursalId, 'nutricionista')],
         ];
     }
 }

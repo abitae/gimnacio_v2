@@ -18,7 +18,7 @@ afterEach(function (): void {
 it('considers cliente eligible with active enrollment in date range', function () {
     $sucursal = biotimeSucursal('elig');
     $membresia = Membresia::factory()->create(['sucursal_id' => $sucursal->id]);
-    $cliente = Cliente::factory()->create(['sucursal_id' => $sucursal->id, 'codigo' => 'EL-01']);
+    $cliente = Cliente::factory()->create(['sucursal_id' => $sucursal->id, 'codigo_cliente' => fake()->unique()->numberBetween(1000, 9999)]);
     biotimeEnrollment($cliente, $membresia);
 
     $service = app(EligibilityService::class);
@@ -30,7 +30,7 @@ it('considers cliente eligible with active enrollment in date range', function (
 it('excludes cliente with expired enrollment', function () {
     $sucursal = biotimeSucursal('no-elig');
     $membresia = Membresia::factory()->create(['sucursal_id' => $sucursal->id]);
-    $cliente = Cliente::factory()->create(['sucursal_id' => $sucursal->id, 'codigo' => 'NO-01']);
+    $cliente = Cliente::factory()->create(['sucursal_id' => $sucursal->id, 'codigo_cliente' => fake()->unique()->numberBetween(1000, 9999)]);
     biotimeEnrollment($cliente, $membresia, ['fecha_fin' => '2026-06-01']);
 
     expect(app(EligibilityService::class)->isEligible($cliente, $sucursal->id))->toBeFalse();

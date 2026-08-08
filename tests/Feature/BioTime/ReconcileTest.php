@@ -26,7 +26,7 @@ it('reconciles eligible cliente into pending activate', function () {
     ])->save();
 
     $membresia = Membresia::factory()->create(['sucursal_id' => $sucursal->id]);
-    $cliente = Cliente::factory()->create(['sucursal_id' => $sucursal->id, 'codigo' => 'RC-ACT-001']);
+    $cliente = Cliente::factory()->create(['sucursal_id' => $sucursal->id, 'codigo_cliente' => fake()->unique()->numberBetween(1000, 9999)]);
     biotimeEnrollment($cliente, $membresia);
 
     $result = app(AccessCommandService::class)->reconcileSucursal($sucursal->id);
@@ -45,7 +45,7 @@ it('enqueues deactivate when cliente becomes ineligible after being active', fun
     BioTimeSucursalSetting::forSucursal($sucursal->id)->forceFill(['enabled' => true, 'area_biotime_id' => 2])->save();
 
     $membresia = Membresia::factory()->create(['sucursal_id' => $sucursal->id]);
-    $cliente = Cliente::factory()->create(['sucursal_id' => $sucursal->id, 'codigo' => 'RC-VENC-001']);
+    $cliente = Cliente::factory()->create(['sucursal_id' => $sucursal->id, 'codigo_cliente' => fake()->unique()->numberBetween(1000, 9999)]);
     $enrollment = biotimeEnrollment($cliente, $membresia);
 
     app(AccessCommandService::class)->reconcileSucursal($sucursal->id);
@@ -56,7 +56,7 @@ it('enqueues deactivate when cliente becomes ineligible after being active', fun
     BioTimeEmployee::query()->create([
         'sucursal_id' => $sucursal->id,
         'cliente_id' => $cliente->id,
-        'emp_code' => 'RC-VENC-001',
+        'emp_code' => (string) $cliente->codigo_cliente,
         'biotime_id' => 99,
     ]);
 

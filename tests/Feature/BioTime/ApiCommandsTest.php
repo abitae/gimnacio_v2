@@ -13,8 +13,8 @@ it('lists pending commands for the authenticated sucursal and marks them process
     biotimeAgentSetting($sedeA, 'token-a');
     biotimeAgentSetting($sedeB, 'token-b');
 
-    $clienteA = Cliente::factory()->create(['sucursal_id' => $sedeA->id, 'codigo' => 'CA-001']);
-    $clienteB = Cliente::factory()->create(['sucursal_id' => $sedeB->id, 'codigo' => 'CB-001']);
+    $clienteA = Cliente::factory()->create(['sucursal_id' => $sedeA->id, 'codigo_cliente' => 201]);
+    $clienteB = Cliente::factory()->create(['sucursal_id' => $sedeB->id, 'codigo_cliente' => 202]);
 
     $service = app(AccessCommandService::class);
     $cmdA = $service->enqueue($sedeA, $clienteA, BioTimeAccessCommand::ACTION_ACTIVATE);
@@ -36,7 +36,7 @@ it('acks a command only for its own sucursal', function () {
     biotimeAgentSetting($sedeA, 'ack-token-a');
     biotimeAgentSetting($sedeB, 'ack-token-b');
 
-    $cliente = Cliente::factory()->create(['sucursal_id' => $sedeA->id, 'codigo' => 'ACK-001']);
+    $cliente = Cliente::factory()->create(['sucursal_id' => $sedeA->id, 'codigo_cliente' => 301]);
     $command = app(AccessCommandService::class)->enqueue($sedeA, $cliente, BioTimeAccessCommand::ACTION_ACTIVATE);
 
     $this->postJson("/api/biotime/commands/{$command->id}/ack", [
@@ -57,7 +57,7 @@ it('acks a command only for its own sucursal', function () {
 it('increments attempts on failed ack', function () {
     $sede = biotimeSucursal('fail-ack');
     biotimeAgentSetting($sede, 'fail-token');
-    $cliente = Cliente::factory()->create(['sucursal_id' => $sede->id, 'codigo' => 'FAIL-001']);
+    $cliente = Cliente::factory()->create(['sucursal_id' => $sede->id, 'codigo_cliente' => fake()->unique()->numberBetween(1000, 9999)]);
     $command = app(AccessCommandService::class)->enqueue($sede, $cliente, BioTimeAccessCommand::ACTION_DEACTIVATE);
 
     $this->postJson("/api/biotime/commands/{$command->id}/ack", [

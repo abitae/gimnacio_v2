@@ -9,10 +9,16 @@ beforeEach(function () {
     $this->withSession(['sucursal_id' => $this->sucursal->id]);
 });
 
-test('registra empleado y asistencia', function () {
+test('admin empleados redirige a personal unificado', function () {
     $this->actingAs($this->user)
-        ->from(route('admin.employees.index'))
-        ->post(route('admin.employees.store'), [
+        ->get(route('admin.employees.index'))
+        ->assertRedirect(route('admin.staff.index'));
+});
+
+test('registra empleado desde modulo personal', function () {
+    $this->actingAs($this->user)
+        ->from(route('admin.staff.index'))
+        ->post(route('admin.staff.employees.store'), [
             'nombres' => 'Ana',
             'apellidos' => 'Pérez',
             'documento_tipo' => 'dni',
@@ -20,17 +26,7 @@ test('registra empleado y asistencia', function () {
             'cargo' => 'Recepcionista',
             'estado' => 'activo',
         ])
-        ->assertRedirect(route('admin.employees.index'));
+        ->assertRedirect(route('admin.staff.index'));
 
-    $empleado = Empleado::query()->where('documento_numero', '12345678')->first();
-
-    $this->actingAs($this->user)
-        ->from(route('admin.employees.index'))
-        ->post(route('admin.employees.attendance.check-in'), [
-            'empleado_id' => $empleado->id,
-        ])
-        ->assertRedirect(route('admin.employees.index'));
-
-    expect(EmpleadoAsistencia::query()->where('empleado_id', $empleado->id)->whereNull('fecha_salida')->exists())
-        ->toBeTrue();
+    expect(Empleado::query()->where('documento_numero', '12345678')->exists())->toBeTrue();
 });

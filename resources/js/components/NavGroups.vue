@@ -42,7 +42,7 @@ const { state, isMobile } = useSidebar();
 const isCollapsed = computed(() => state.value === 'collapsed');
 
 function isFlatGroup(group: NavGroup): boolean {
-    return group.title === INICIO_GROUP;
+    return group.title === INICIO_GROUP || group.items.length === 1;
 }
 
 function groupHasActiveItem(group: NavGroup): boolean {
@@ -96,6 +96,19 @@ function dropdownSide(): 'bottom' | 'right' | 'left' {
     }
 
     return isCollapsed.value ? 'right' : 'bottom';
+}
+
+function showSectionHeader(
+    items: NavGroup['items'],
+    index: number,
+): boolean {
+    const section = items[index]?.section;
+
+    if (! section) {
+        return false;
+    }
+
+    return index === 0 || items[index - 1]?.section !== section;
 }
 </script>
 
@@ -171,9 +184,15 @@ function dropdownSide(): 'bottom' | 'right' | 'left' {
                         <DropdownMenuLabel>{{ group.title }}</DropdownMenuLabel>
                         <DropdownMenuSeparator />
                         <template
-                            v-for="item in group.items"
+                            v-for="(item, itemIndex) in group.items"
                             :key="`${group.title}-${item.title}`"
                         >
+                            <DropdownMenuLabel
+                                v-if="showSectionHeader(group.items, itemIndex)"
+                                class="text-xs font-normal text-muted-foreground"
+                            >
+                                {{ item.section }}
+                            </DropdownMenuLabel>
                             <DropdownMenuItem
                                 v-if="item.enabled !== false"
                                 as-child
@@ -246,37 +265,49 @@ function dropdownSide(): 'bottom' | 'right' | 'left' {
 
                     <CollapsibleContent>
                         <SidebarMenuSub>
-                            <SidebarMenuSubItem
-                                v-for="item in group.items"
+                            <template
+                                v-for="(item, itemIndex) in group.items"
                                 :key="`${group.title}-${item.title}`"
                             >
-                                <SidebarMenuSubButton
-                                    v-if="item.enabled !== false"
-                                    as-child
-                                    :is-active="isCurrentUrl(item.href)"
+                                <SidebarMenuSubItem
+                                    v-if="showSectionHeader(group.items, itemIndex)"
+                                    class="pointer-events-none mt-2 first:mt-0"
                                 >
-                                    <Link :href="item.href">
+                                    <span
+                                        class="px-2 py-1 text-[10px] font-semibold tracking-wide text-muted-foreground uppercase"
+                                    >
+                                        {{ item.section }}
+                                    </span>
+                                </SidebarMenuSubItem>
+                                <SidebarMenuSubItem>
+                                    <SidebarMenuSubButton
+                                        v-if="item.enabled !== false"
+                                        as-child
+                                        :is-active="isCurrentUrl(item.href)"
+                                    >
+                                        <Link :href="item.href">
+                                            <component
+                                                :is="resolveNavIcon(item.icon)"
+                                                v-if="resolveNavIcon(item.icon)"
+                                                class="size-4 shrink-0"
+                                            />
+                                            <span>{{ item.title }}</span>
+                                        </Link>
+                                    </SidebarMenuSubButton>
+                                    <SidebarMenuSubButton
+                                        v-else
+                                        aria-disabled="true"
+                                        class="pointer-events-none cursor-not-allowed opacity-50"
+                                    >
                                         <component
                                             :is="resolveNavIcon(item.icon)"
                                             v-if="resolveNavIcon(item.icon)"
                                             class="size-4 shrink-0"
                                         />
                                         <span>{{ item.title }}</span>
-                                    </Link>
-                                </SidebarMenuSubButton>
-                                <SidebarMenuSubButton
-                                    v-else
-                                    aria-disabled="true"
-                                    class="pointer-events-none cursor-not-allowed opacity-50"
-                                >
-                                    <component
-                                        :is="resolveNavIcon(item.icon)"
-                                        v-if="resolveNavIcon(item.icon)"
-                                        class="size-4 shrink-0"
-                                    />
-                                    <span>{{ item.title }}</span>
-                                </SidebarMenuSubButton>
-                            </SidebarMenuSubItem>
+                                    </SidebarMenuSubButton>
+                                </SidebarMenuSubItem>
+                            </template>
                         </SidebarMenuSub>
                     </CollapsibleContent>
                 </SidebarMenuItem>
