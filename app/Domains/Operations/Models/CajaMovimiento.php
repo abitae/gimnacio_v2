@@ -3,6 +3,7 @@
 namespace App\Domains\Operations\Models;
 
 use App\Domains\Shared\Concerns\BelongsToSucursal;
+use App\Domains\Shared\Models\PaymentMethod;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,6 +26,8 @@ class CajaMovimiento extends Model
 
     public const ORIGEN_CXC = 'cxc';
 
+    public const ORIGEN_MATRICULA = 'matricula';
+
     public const ORIGEN_ALQUILER = 'alquiler';
 
     protected $table = 'caja_movimientos';
@@ -37,6 +40,7 @@ class CajaMovimiento extends Model
         'concepto',
         'categoria',
         'origen_modulo',
+        'payment_method_id',
         'referencia_tipo',
         'referencia_id',
         'usuario_id',
@@ -59,5 +63,10 @@ class CajaMovimiento extends Model
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'usuario_id');
+    }
+
+    public function paymentMethod(): BelongsTo
+    {
+        return $this->belongsTo(PaymentMethod::class);
     }
 }

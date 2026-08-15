@@ -94,3 +94,14 @@ export function planTypeLabel(planType: string): string {
 export function modalidadPagoLabel(modalidad: string): string {
     return modalidad === 'cuotas' ? 'Cuotas' : 'Contado';
 }
+
+export function cuotaEstadoLabel(estado: string): string {
+    const labels: Record<string, string> = {
+        pendiente: 'Pendiente',
+        parcial: 'Parcial',
+        pagada: 'Pagada',
+        cancelada: 'Cancelada',
+    };
+
+    return labels[estado] ?? estado;
+}

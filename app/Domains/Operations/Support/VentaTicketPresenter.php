@@ -11,7 +11,7 @@ final class VentaTicketPresenter
      */
     public function present(Venta $venta): array
     {
-        $venta->loadMissing(['items', 'pagos.paymentMethod', 'cliente', 'usuario']);
+        $venta->loadMissing(['items', 'pagos.paymentMethod', 'cliente', 'empleado', 'usuario']);
 
         return [
             'id' => $venta->id,
@@ -23,6 +23,13 @@ final class VentaTicketPresenter
                 'nombre_completo' => $venta->cliente->nombre_completo,
                 'numero_documento' => $venta->cliente->numero_documento,
             ] : null,
+            'empleado' => $venta->empleado ? [
+                'nombre_completo' => $venta->empleado->nombreCompleto(),
+                'documento_numero' => $venta->empleado->documento_numero,
+            ] : null,
+            'comprador_tipo' => $venta->cliente_id
+                ? 'cliente'
+                : ($venta->empleado_id ? 'empleado' : 'publico'),
             'vendedor' => $venta->usuario?->name,
             'subtotal' => $venta->subtotal,
             'descuento' => $venta->descuento,

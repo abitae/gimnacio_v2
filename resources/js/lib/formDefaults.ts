@@ -1,5 +1,6 @@
-import type { Cliente, ClienteEstado, Sexo, TipoDocumento } from '@/types/clients';
 import type { ClienteFormShape } from '@/components/forms/ClienteFormFields.vue';
+import { todayIso } from '@/lib/enrollmentQuote';
+import type { Cliente, ClienteEstado, Sexo, TipoDocumento } from '@/types/clients';
 
 export function emptyClienteForm(): ClienteFormShape {
     return {
@@ -104,11 +105,15 @@ export function emptyEnrollmentForm(clienteId: number | null = null) {
         plan_type: 'membresia' as const,
         membresia_id: null as number | null,
         clase_id: null as number | null,
-        fecha_inicio: '',
+        fecha_inicio: todayIso(),
         precio: '',
         descuento: '',
         modalidad_pago: 'contado' as const,
-        numero_cuotas: 3,
+        numero_cuotas: 2,
+        monto_inicial: '',
+        metodos: [
+            { payment_method_id: null as number | null, monto: '' },
+        ],
         notas: '',
     };
 }

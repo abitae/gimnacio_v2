@@ -3,6 +3,7 @@
 namespace App\Domains\Clients\Models;
 
 use App\Domains\Clients\Services\DebtResolver;
+use App\Domains\Clients\Support\ClienteLookup;
 use App\Domains\Shared\Concerns\BelongsToSucursal;
 use App\Domains\Shared\Models\Sucursal;
 use App\Models\User;
@@ -71,17 +72,37 @@ class Cliente extends Model
             return $query;
         }
 
-        return $query->where(function (Builder $inner) use ($term): void {
-            if (ctype_digit($term)) {
-                $inner->where('codigo_cliente', (int) $term)
-                    ->orWhereRaw('CAST(codigo_cliente AS CHAR) LIKE ?', ["%{$term}%"]);
-            }
+        return ClienteLookup::applyTexto($query, $term);
+    }
 
-            $inner->orWhere('numero_documento', 'like', "%{$term}%")
-                ->orWhere('nombres', 'like', "%{$term}%")
-                ->orWhere('apellidos', 'like', "%{$term}%")
-                ->orWhereRaw("CONCAT(nombres, ' ', apellidos) LIKE ?", ["%{$term}%"]);
-        });
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeSearchNombreDocumento(Builder $query, ?string $term): Builder
+    {
+        $term = trim((string) $term);
+
+        if ($term === '') {
+            return $query;
+        }
+
+        return ClienteLookup::applyTexto($query, $term, incluirCodigo: false);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeSearchByCodigo(Builder $query, ?string $codigo): Builder
+    {
+        $codigo = preg_replace('/\D+/', '', (string) $codigo) ?? '';
+
+        if ($codigo === '') {
+            return $query;
+        }
+
+        return ClienteLookup::applyCodigo($query, $codigo);
     }
 
     /**
@@ -151,6 +172,11 @@ class Cliente extends Model
     public function pagos(): HasMany
     {
         return $this->hasMany(Pago::class);
+    }
+
+    public function notasHistorial(): HasMany
+    {
+        return $this->hasMany(ClienteNota::class)->latest();
     }
 
     public function getDeudaTotalAttribute(): string

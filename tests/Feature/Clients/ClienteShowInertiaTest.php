@@ -23,7 +23,8 @@ test('ficha cliente comparte deuda, enrollments y métodos de pago', function ()
         'cliente_id' => $cliente->id,
         'plan_type' => 'membresia',
         'membresia_id' => $membresia->id,
-        'modalidad_pago' => 'contado',
+        'modalidad_pago' => 'cuotas',
+        'numero_cuotas' => 2,
         'estado' => 'activo',
         'sucursal_id' => $this->sucursal->id,
     ]);
@@ -39,8 +40,13 @@ test('ficha cliente comparte deuda, enrollments y métodos de pago', function ()
     $response->assertInertia(fn (Assert $page) => $page
         ->component('Clients/Show')
         ->has('cliente.enrollments', 1)
+        ->has('cliente.enrollments.0.installment_plan')
+        ->has('cliente.enrollments.0.installment_plan.installments', 2)
         ->where('deuda_total', $cliente->fresh()->deuda_total)
+        ->where('membresia_activa.id', $cliente->fresh()->enrollments->first()->id)
         ->has('payment_methods', 1)
+        ->has('asistencias.data', 0)
+        ->where('asistencias.per_page', 5)
     );
 });
 

@@ -2,6 +2,7 @@
 
 namespace App\Domains\Operations\Services;
 
+use App\Domains\Clients\Models\Pago;
 use App\Domains\Operations\Models\Caja;
 use App\Domains\Operations\Models\CajaMovimiento;
 use App\Domains\Shared\Support\Money;
@@ -26,6 +27,7 @@ final class CajaService
 
         return DB::transaction(function () use ($data, $saldoInicial, $usuarioId): Caja {
             $caja = Caja::create([
+                'sucursal_id' => $data['sucursal_id'] ?? session('sucursal_id'),
                 'usuario_id' => $usuarioId,
                 'saldo_inicial' => $saldoInicial,
                 'fecha_apertura' => now(),
@@ -111,6 +113,7 @@ final class CajaService
         string $origenModulo,
         ?string $referenciaTipo = null,
         ?int $referenciaId = null,
+        ?int $paymentMethodId = null,
     ): CajaMovimiento {
         if ($caja->estado !== 'abierta') {
             throw new InvalidArgumentException('No se pueden registrar movimientos en una caja cerrada.');
@@ -118,11 +121,13 @@ final class CajaService
 
         return CajaMovimiento::create([
             'caja_id' => $caja->id,
+            'sucursal_id' => $caja->sucursal_id ?? session('sucursal_id'),
             'tipo' => $tipo,
             'monto' => Money::round($monto),
             'concepto' => $concepto,
             'categoria' => $categoria,
             'origen_modulo' => $origenModulo,
+            'payment_method_id' => $paymentMethodId,
             'referencia_tipo' => $referenciaTipo,
             'referencia_id' => $referenciaId,
             'usuario_id' => Auth::id(),
@@ -154,5 +159,46 @@ final class CajaService
             categoria: CajaMovimiento::CATEGORIA_MANUAL,
             origenModulo: CajaMovimiento::ORIGEN_CAJA,
         );
+    }
+
+    public function registrarIngresosDePago(Caja $caja, Pago $pago, string $origenModulo): void
+    {
+        $pago->loadMissing(['detalles.paymentMethod', 'paymentMethod']);
+        $lineas = $pago->detalles;
+
+        if ($lineas->isEmpty()) {
+            $this->registrarMovimiento(
+                caja: $caja,
+                tipo: 'entrada',
+                monto: $pago->monto,
+                concepto: $pago->concepto,
+                categoria: CajaMovimiento::CATEGORIA_COBRO,
+                origenModulo: $origenModulo,
+                referenciaTipo: Pago::class,
+                referenciaId: $pago->id,
+                paymentMethodId: $pago->payment_method_id ? (int) $pago->payment_method_id : null,
+            );
+
+            return;
+        }
+
+        foreach ($lineas as $detalle) {
+            $metodo = $detalle->paymentMethod?->nombre;
+            $concepto = $metodo
+                ? $pago->concepto.' · '.$metodo
+                : $pago->concepto;
+
+            $this->registrarMovimiento(
+                caja: $caja,
+                tipo: 'entrada',
+                monto: $detalle->monto,
+                concepto: $concepto,
+                categoria: CajaMovimiento::CATEGORIA_COBRO,
+                origenModulo: $origenModulo,
+                referenciaTipo: Pago::class,
+                referenciaId: $pago->id,
+                paymentMethodId: $detalle->payment_method_id ? (int) $detalle->payment_method_id : null,
+            );
+        }
     }
 }

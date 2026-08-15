@@ -4,16 +4,20 @@ namespace App\Domains\Operations\Http\Controllers;
 
 use App\Domains\Clients\Models\Cliente;
 use App\Domains\Clients\Services\DebtResolver;
+use App\Domains\Clients\Support\PagoMetodos;
 use App\Domains\Operations\Actions\CollectDebtAction;
 use App\Domains\Operations\Models\ClientDebt;
 use App\Domains\Operations\Services\CajaService;
 use App\Domains\Operations\Support\DebtItemPresenter;
+use App\Domains\Operations\Support\TicketPdfRenderer;
 use App\Domains\Shared\Models\PaymentMethod;
+use App\Domains\Shared\Support\Money;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use InvalidArgumentException;
 
 class CxcController extends Controller
 {
@@ -53,20 +57,36 @@ class CxcController extends Controller
         ]);
     }
 
-    public function collect(Request $request, CollectDebtAction $action): RedirectResponse
-    {
+    public function collect(
+        Request $request,
+        CollectDebtAction $action,
+        TicketPdfRenderer $ticketPdf,
+    ): RedirectResponse {
         $this->authorize('create', ClientDebt::class);
 
         $validated = $request->validate([
             'type' => ['required', 'in:installment,enrollment,client_debt'],
             'id' => ['required', 'integer'],
             'monto' => ['required', 'numeric', 'min:0.01'],
-            'payment_method_id' => ['required', 'exists:payment_methods,id'],
+            'payment_method_id' => ['required_without:metodos', 'nullable', 'exists:payment_methods,id'],
+            ...PagoMetodos::rules('metodos', required: false),
         ]);
 
-        $action->execute($validated);
+        $validator = validator($validated);
+        PagoMetodos::validarSuma($validator, Money::round($validated['monto']));
+
+        if ($validator->fails()) {
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
+
+        try {
+            $pago = $action->execute($validated);
+        } catch (InvalidArgumentException $exception) {
+            return redirect()->back()->withErrors(['caja' => $exception->getMessage()])->withInput();
+        }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Cobro registrado correctamente.']);
+        Inertia::flash('pago_ticket', ['url' => $ticketPdf->pagoUrl($pago)]);
 
         return redirect()->back();
     }

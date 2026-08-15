@@ -2,6 +2,7 @@
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { Package, Pencil, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
+import { cn } from '@/lib/utils';
 import DataListCard from '@/components/data/DataListCard.vue';
 import DataTable from '@/components/data/DataTable.vue';
 import IconAction from '@/components/data/IconAction.vue';
@@ -40,6 +41,7 @@ type Producto = {
     stock_actual: number;
     stock_minimo: number;
     estado: 'activo' | 'inactivo';
+    imagen_url?: string | null;
     categoria?: { id: number; nombre: string } | null;
 };
 
@@ -51,6 +53,7 @@ type ProductoFormShape = {
     stock_actual: number;
     stock_minimo: number;
     estado: 'activo' | 'inactivo';
+    imagen: File | null;
 };
 
 defineOptions({
@@ -82,6 +85,7 @@ function emptyProductoForm(): ProductoFormShape {
         stock_actual: 0,
         stock_minimo: 0,
         estado: 'activo',
+        imagen: null,
     };
 }
 
@@ -94,6 +98,7 @@ function productoToForm(producto: Producto): ProductoFormShape {
         stock_actual: producto.stock_actual,
         stock_minimo: producto.stock_minimo,
         estado: producto.estado,
+        imagen: null,
     };
 }
 
@@ -103,10 +108,42 @@ const stockForm = useForm({
     stock_nuevo: 0,
     motivo: '',
 });
+const createPreview = ref<string | null>(null);
+const editPreview = ref<string | null>(null);
+
+const fileInputClass = cn(
+    'file:text-foreground placeholder:text-muted-foreground dark:bg-input/30 border-input h-9 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-sm shadow-xs outline-none',
+    'file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium',
+    'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
+);
+
+function revokePreview(url: string | null) {
+    if (url) {
+        URL.revokeObjectURL(url);
+    }
+}
+
+function onCreateImagen(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    createForm.imagen = file;
+    revokePreview(createPreview.value);
+    createPreview.value = file ? URL.createObjectURL(file) : null;
+}
+
+function onEditImagen(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    editForm.imagen = file;
+    revokePreview(editPreview.value);
+    editPreview.value = file ? URL.createObjectURL(file) : null;
+}
 
 function openCreate() {
     createForm.defaults(emptyProductoForm()).reset();
     createForm.clearErrors();
+    revokePreview(createPreview.value);
+    createPreview.value = null;
     createOpen.value = true;
 }
 
@@ -114,6 +151,8 @@ function openEdit(producto: Producto) {
     editingProducto.value = producto;
     editForm.defaults(productoToForm(producto)).reset();
     editForm.clearErrors();
+    revokePreview(editPreview.value);
+    editPreview.value = null;
     editOpen.value = true;
 }
 
@@ -129,8 +168,11 @@ function openStockAdjust(producto: Producto) {
 function submitCreate() {
     createForm.post('/catalogo/productos', {
         preserveScroll: true,
+        forceFormData: true,
         onSuccess: () => {
             createOpen.value = false;
+            revokePreview(createPreview.value);
+            createPreview.value = null;
         },
     });
 }
@@ -142,8 +184,11 @@ function submitEdit() {
 
     editForm.put(`/catalogo/productos/${editingProducto.value.id}`, {
         preserveScroll: true,
+        forceFormData: true,
         onSuccess: () => {
             editOpen.value = false;
+            revokePreview(editPreview.value);
+            editPreview.value = null;
         },
     });
 }
@@ -198,9 +243,23 @@ function destroyProducto() {
                         :key="producto.id"
                     >
                         <template #title>
-                            <p class="truncate text-sm font-medium">
-                                {{ producto.nombre }}
-                            </p>
+                            <div class="flex min-w-0 items-center gap-2">
+                                <img
+                                    v-if="producto.imagen_url"
+                                    :src="producto.imagen_url"
+                                    :alt="producto.nombre"
+                                    class="size-8 shrink-0 rounded object-cover"
+                                />
+                                <div
+                                    v-else
+                                    class="bg-muted text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded"
+                                >
+                                    <Package class="size-3.5" />
+                                </div>
+                                <p class="truncate text-sm font-medium">
+                                    {{ producto.nombre }}
+                                </p>
+                            </div>
                         </template>
                         <template #subtitle>
                             <p class="text-xs text-muted-foreground">
@@ -241,6 +300,7 @@ function destroyProducto() {
                 <DataTable>
                     <TableHeader>
                         <TableRow>
+                            <TableHead class="w-14">Foto</TableHead>
                             <TableHead>Código</TableHead>
                             <TableHead>Nombre</TableHead>
                             <TableHead class="hidden lg:table-cell">
@@ -255,7 +315,7 @@ function destroyProducto() {
                     <TableBody>
                         <TableRow v-if="productos.data.length === 0">
                             <TableCell
-                                colspan="7"
+                                colspan="8"
                                 class="py-6 text-center text-muted-foreground"
                             >
                                 No hay productos registrados.
@@ -265,6 +325,20 @@ function destroyProducto() {
                             v-for="producto in productos.data"
                             :key="producto.id"
                         >
+                            <TableCell>
+                                <img
+                                    v-if="producto.imagen_url"
+                                    :src="producto.imagen_url"
+                                    :alt="producto.nombre"
+                                    class="size-10 rounded object-cover"
+                                />
+                                <div
+                                    v-else
+                                    class="bg-muted text-muted-foreground flex size-10 items-center justify-center rounded"
+                                >
+                                    <Package class="size-4" />
+                                </div>
+                            </TableCell>
                             <TableCell class="font-mono text-xs">
                                 {{ producto.codigo }}
                             </TableCell>
@@ -388,6 +462,26 @@ function destroyProducto() {
                 </select>
                 <InputError :message="createForm.errors.estado" />
             </div>
+            <div class="grid gap-2 sm:col-span-2">
+                <Label for="create-imagen">Imagen</Label>
+                <input
+                    id="create-imagen"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    :class="fileInputClass"
+                    @change="onCreateImagen"
+                />
+                <p class="text-muted-foreground text-xs">
+                    JPEG, PNG o WEBP. Máximo 2 MB.
+                </p>
+                <InputError :message="createForm.errors.imagen" />
+                <img
+                    v-if="createPreview"
+                    :src="createPreview"
+                    alt="Vista previa"
+                    class="h-28 w-28 rounded-md object-cover"
+                />
+            </div>
         </div>
     </FormModal>
 
@@ -462,6 +556,26 @@ function destroyProducto() {
                     <option value="inactivo">Inactivo</option>
                 </select>
                 <InputError :message="editForm.errors.estado" />
+            </div>
+            <div class="grid gap-2 sm:col-span-2">
+                <Label for="edit-imagen">Imagen</Label>
+                <input
+                    id="edit-imagen"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    :class="fileInputClass"
+                    @change="onEditImagen"
+                />
+                <p class="text-muted-foreground text-xs">
+                    Deja vacío para conservar la imagen actual.
+                </p>
+                <InputError :message="editForm.errors.imagen" />
+                <img
+                    v-if="editPreview || editingProducto?.imagen_url"
+                    :src="editPreview ?? editingProducto?.imagen_url ?? ''"
+                    alt="Vista previa"
+                    class="h-28 w-28 rounded-md object-cover"
+                />
             </div>
         </div>
         <template #footer-extra>

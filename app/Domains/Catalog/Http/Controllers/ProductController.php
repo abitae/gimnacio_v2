@@ -8,6 +8,8 @@ use App\Domains\Operations\Models\Producto;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -49,9 +51,17 @@ class ProductController extends Controller
             'stock_actual' => ['nullable', 'integer', 'min:0'],
             'stock_minimo' => ['nullable', 'integer', 'min:0'],
             'estado' => ['required', 'in:activo,inactivo'],
+            'imagen' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:2048'],
         ]);
 
-        Producto::create($validated);
+        $imagen = $validated['imagen'] ?? null;
+        unset($validated['imagen']);
+
+        $producto = Producto::create($validated);
+
+        if ($imagen instanceof UploadedFile) {
+            $this->storeProductoImagen($producto, $imagen);
+        }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Producto creado.']);
 
@@ -76,9 +86,17 @@ class ProductController extends Controller
             'precio_venta' => ['sometimes', 'numeric', 'min:0'],
             'stock_minimo' => ['sometimes', 'integer', 'min:0'],
             'estado' => ['sometimes', 'in:activo,inactivo'],
+            'imagen' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:2048'],
         ]);
 
+        $imagen = $validated['imagen'] ?? null;
+        unset($validated['imagen']);
+
         $producto->update($validated);
+
+        if ($imagen instanceof UploadedFile) {
+            $this->storeProductoImagen($producto, $imagen);
+        }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Producto actualizado.']);
 
@@ -88,6 +106,10 @@ class ProductController extends Controller
     public function destroy(Producto $producto): RedirectResponse
     {
         $this->authorize('delete', $producto);
+
+        if ($producto->imagen_path) {
+            Storage::disk('public')->delete($producto->imagen_path);
+        }
 
         $producto->delete();
 
@@ -110,5 +132,15 @@ class ProductController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Stock ajustado.']);
 
         return redirect()->back();
+    }
+
+    private function storeProductoImagen(Producto $producto, UploadedFile $file): void
+    {
+        if ($producto->imagen_path) {
+            Storage::disk('public')->delete($producto->imagen_path);
+        }
+
+        $path = $file->store('productos/'.$producto->sucursal_id, 'public');
+        $producto->update(['imagen_path' => $path]);
     }
 }

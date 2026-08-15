@@ -43,6 +43,7 @@ final class NavigationCatalog
                 'title' => 'Clientes',
                 'icon' => 'users',
                 'items' => [
+                    self::itemEnabled('Perfil', 'cliente.ver', 'user-circle', '/clientes/perfil'),
                     self::itemEnabled('Clientes', 'cliente.ver', 'users', '/clientes'),
                     self::itemEnabled('Matrículas', 'matricula_cliente.ver', 'clipboard-list', '/matriculas'),
                 ],

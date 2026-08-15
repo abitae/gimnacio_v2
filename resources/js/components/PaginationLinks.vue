@@ -8,9 +8,11 @@ const props = withDefaults(
     defineProps<{
         pagination: Pick<Paginated<unknown>, 'links' | 'from' | 'to' | 'total'>;
         pageVia?: 'link' | 'emit';
+        pageParam?: string;
     }>(),
     {
         pageVia: 'link',
+        pageParam: 'page',
     },
 );
 
@@ -40,7 +42,9 @@ function showOnMobile(link: { active: boolean; label: string }): boolean {
 
 function pageFromUrl(url: string): number | null {
     try {
-        const page = new URL(url, window.location.origin).searchParams.get('page');
+        const page = new URL(url, window.location.origin).searchParams.get(
+            props.pageParam,
+        );
 
         return page ? Number(page) : 1;
     } catch {

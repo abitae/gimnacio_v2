@@ -52,17 +52,25 @@ final class VentaService
                 $montoDescuentoCupon,
             );
 
-            $esCredito = ! empty($data['es_credito']) && ! empty($data['cliente_id']);
+            $clienteId = $data['cliente_id'] ?? null;
+            $empleadoId = $data['empleado_id'] ?? null;
+
+            if ($clienteId && $empleadoId) {
+                throw new InvalidArgumentException('La venta no puede asociarse a un cliente y un empleado a la vez.');
+            }
+
+            $esCredito = ! empty($data['es_credito']) && ! empty($clienteId);
             $comprobante = $this->comprobanteService->siguiente($data['tipo_comprobante'] ?? 'ticket');
             $numeroVenta = $this->generarNumeroVenta();
 
             if ($esCredito) {
-                Cliente::query()->findOrFail($data['cliente_id']);
+                Cliente::query()->findOrFail($clienteId);
             }
 
             $venta = Venta::create([
                 'numero_venta' => $numeroVenta,
-                'cliente_id' => $data['cliente_id'] ?? null,
+                'cliente_id' => $clienteId,
+                'empleado_id' => $empleadoId,
                 'caja_id' => $caja->id,
                 'usuario_id' => Auth::id(),
                 'tipo_comprobante' => $data['tipo_comprobante'] ?? 'ticket',
@@ -129,6 +137,7 @@ final class VentaService
                     origenModulo: CajaMovimiento::ORIGEN_POS,
                     referenciaTipo: Venta::class,
                     referenciaId: $venta->id,
+                    paymentMethodId: (int) $paymentMethodId,
                 );
             }
 

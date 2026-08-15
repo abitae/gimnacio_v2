@@ -7,12 +7,14 @@ use App\Domains\Clients\Actions\CreateEnrollmentAction;
 use App\Domains\Clients\Http\Requests\CollectEnrollmentPaymentRequest;
 use App\Domains\Clients\Http\Requests\StoreEnrollmentRequest;
 use App\Domains\Clients\Models\Enrollment;
+use App\Domains\Operations\Support\TicketPdfRenderer;
 use App\Domains\Shared\Models\PaymentMethod;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use InvalidArgumentException;
 
 class EnrollmentController extends Controller
 {
@@ -45,9 +47,20 @@ class EnrollmentController extends Controller
         return redirect()->route('enrollments.index', ['open' => 'enrollment']);
     }
 
-    public function store(StoreEnrollmentRequest $request, CreateEnrollmentAction $action): RedirectResponse
-    {
-        $action->execute($request->validated());
+    public function store(
+        StoreEnrollmentRequest $request,
+        CreateEnrollmentAction $action,
+        TicketPdfRenderer $ticketPdf,
+    ): RedirectResponse {
+        try {
+            $action->execute($request->validated());
+        } catch (InvalidArgumentException $exception) {
+            return redirect()->back()->withErrors(['caja' => $exception->getMessage()])->withInput();
+        }
+
+        if ($action->ultimoPago) {
+            Inertia::flash('pago_ticket', ['url' => $ticketPdf->pagoUrl($action->ultimoPago)]);
+        }
 
         return redirect()
             ->back()
@@ -73,8 +86,15 @@ class EnrollmentController extends Controller
         CollectEnrollmentPaymentRequest $request,
         Enrollment $enrollment,
         CollectEnrollmentPaymentAction $action,
+        TicketPdfRenderer $ticketPdf,
     ): RedirectResponse {
-        $action->execute($enrollment, $request->validated());
+        try {
+            $pago = $action->execute($enrollment, $request->validated());
+        } catch (InvalidArgumentException $exception) {
+            return redirect()->back()->withErrors(['caja' => $exception->getMessage()])->withInput();
+        }
+
+        Inertia::flash('pago_ticket', ['url' => $ticketPdf->pagoUrl($pago)]);
 
         return redirect()
             ->back()

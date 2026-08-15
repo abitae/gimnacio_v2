@@ -15,7 +15,7 @@ test('caja index expone props de caja abierta', function () {
             ->component('Operations/Caja/Index')
             ->has('caja_abierta')
             ->has('resumen')
-            ->has('historial'));
+            ->missing('historial'));
 });
 
 test('pos index responde con permiso', function () {

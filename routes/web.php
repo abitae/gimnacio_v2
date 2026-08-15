@@ -70,9 +70,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::prefix('clientes')->name('clients.')->group(function () {
             Route::get('/', [ClienteController::class, 'index'])->name('index');
             Route::post('/listado', [ClienteController::class, 'updateListState'])->name('index.listado');
+            Route::get('/perfil', [ClienteController::class, 'perfil'])->name('perfil');
             Route::get('/crear', [ClienteController::class, 'create'])->name('create');
             Route::post('/', [ClienteController::class, 'store'])->name('store');
             Route::get('/{cliente}', [ClienteController::class, 'show'])->whereNumber('cliente')->name('show');
+            Route::post('/{cliente}/notas', [ClienteController::class, 'storeNota'])->whereNumber('cliente')->name('notas.store');
             Route::get('/{cliente}/editar', [ClienteController::class, 'edit'])->name('edit');
             Route::put('/{cliente}', [ClienteController::class, 'update'])->name('update');
         });
@@ -106,12 +108,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::prefix('operaciones/caja')->name('operations.caja.')->group(function () {
             Route::get('/', [CajaController::class, 'index'])->name('index');
             Route::post('/abrir', [CajaController::class, 'open'])->name('open');
+            Route::get('/pagos/{pago}/ticket', [CajaController::class, 'showPagoTicket'])->name('pagos.ticket');
             Route::post('/{caja}/cerrar', [CajaController::class, 'close'])->name('close');
             Route::post('/{caja}/movimientos', [CajaController::class, 'storeMovement'])->name('movements.store');
         });
 
         Route::prefix('operaciones/pos')->name('operations.pos.')->group(function () {
             Route::get('/', [PosController::class, 'index'])->name('index');
+            Route::get('/buscar', [PosController::class, 'search'])->name('search');
             Route::post('/totales', [PosController::class, 'calculateTotals'])->name('totals');
             Route::post('/vender', [PosController::class, 'completeSale'])->name('complete');
             Route::get('/ventas/{venta}/ticket', [PosController::class, 'showTicket'])->name('ticket');

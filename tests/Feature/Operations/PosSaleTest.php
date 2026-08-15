@@ -1,7 +1,10 @@
 <?php
 
 use App\Domains\Clients\Models\Cliente;
+use App\Domains\Hr\Models\Empleado;
+use App\Domains\Operations\Models\CajaMovimiento;
 use App\Domains\Operations\Models\Producto;
+use App\Domains\Operations\Models\Venta;
 use App\Domains\Operations\Services\CajaService;
 use App\Domains\Operations\Services\PosSaleOrchestrator;
 use App\Domains\Shared\Models\PaymentMethod;
@@ -35,9 +38,17 @@ test('venta contado descuenta stock y registra ingreso', function () {
     ]);
 
     expect((float) $venta->total)->toBe(20.0)
-        ->and(test()->producto->fresh()->stock_actual)->toBe(3);
+        ->and(test()->producto->fresh()->stock_actual)->toBe(3)
+        ->and($venta->cliente_id)->toBeNull()
+        ->and($venta->empleado_id)->toBeNull();
 
     $this->assertDatabaseHas('venta_items', ['venta_id' => $venta->id]);
+    $this->assertDatabaseHas('caja_movimientos', [
+        'referencia_tipo' => $venta::class,
+        'referencia_id' => $venta->id,
+        'categoria' => CajaMovimiento::CATEGORIA_VENTA,
+        'payment_method_id' => test()->paymentMethod->id,
+    ]);
 });
 
 test('venta credito crea client debt', function () {
@@ -80,4 +91,56 @@ test('venta falla con stock insuficiente', function () {
         ],
         'payment_method_id' => test()->paymentMethod->id,
     ]))->toThrow(InvalidArgumentException::class);
+});
+
+test('venta a empleado persiste empleado_id', function () {
+    abrirCajaOperaciones();
+    $empleado = Empleado::factory()->create(['sucursal_id' => test()->sucursal->id]);
+
+    $venta = app(PosSaleOrchestrator::class)->completeSale([
+        'empleado_id' => $empleado->id,
+        'items' => [
+            ['tipo' => 'producto', 'id' => test()->producto->id, 'cantidad' => 1],
+        ],
+        'payment_method_id' => test()->paymentMethod->id,
+    ]);
+
+    expect($venta->empleado_id)->toBe($empleado->id)
+        ->and($venta->cliente_id)->toBeNull()
+        ->and($venta->es_credito)->toBeFalse();
+});
+
+test('http rechaza cliente y empleado juntos', function () {
+    abrirCajaOperaciones();
+    $cliente = Cliente::factory()->create(['sucursal_id' => test()->sucursal->id]);
+    $empleado = Empleado::factory()->create(['sucursal_id' => test()->sucursal->id]);
+
+    $this->from(route('operations.pos.index'))
+        ->post(route('operations.pos.complete'), [
+            'cliente_id' => $cliente->id,
+            'empleado_id' => $empleado->id,
+            'items' => [
+                ['tipo' => 'producto', 'id' => test()->producto->id, 'cantidad' => 1],
+            ],
+            'payment_method_id' => test()->paymentMethod->id,
+        ])
+        ->assertRedirect(route('operations.pos.index'))
+        ->assertSessionHasErrors('empleado_id');
+
+    expect(Venta::query()->count())->toBe(0);
+});
+
+test('http rechaza credito sin cliente', function () {
+    abrirCajaOperaciones();
+
+    $this->from(route('operations.pos.index'))
+        ->post(route('operations.pos.complete'), [
+            'es_credito' => true,
+            'items' => [
+                ['tipo' => 'producto', 'id' => test()->producto->id, 'cantidad' => 1],
+            ],
+            'payment_method_id' => test()->paymentMethod->id,
+        ])
+        ->assertRedirect(route('operations.pos.index'))
+        ->assertSessionHasErrors('es_credito');
 });

@@ -96,6 +96,7 @@ final class CollectRentalPaymentAction
             origenModulo: CajaMovimiento::ORIGEN_ALQUILER,
             referenciaTipo: RentalPayment::class,
             referenciaId: $payment->id,
+            paymentMethodId: $payment->payment_method_id ? (int) $payment->payment_method_id : null,
         );
     }
 }

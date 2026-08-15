@@ -7,6 +7,8 @@ import DataTable from '@/components/data/DataTable.vue';
 import IconAction from '@/components/data/IconAction.vue';
 import IconActionGroup from '@/components/data/IconActionGroup.vue';
 import FormModal from '@/components/forms/FormModal.vue';
+import PagoMetodosFields from '@/components/forms/PagoMetodosFields.vue';
+import TicketPdfDialog from '@/components/operations/TicketPdfDialog.vue';
 import InputError from '@/components/InputError.vue';
 import PageContent from '@/components/layout/PageContent.vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
@@ -16,13 +18,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import {
     TableBody,
     TableCell,
     TableHead,
@@ -30,6 +25,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { formatCurrency } from '@/lib/formatters';
+import { usePagoTicketPreview } from '@/composables/usePagoTicketPreview';
 
 type DebtItem = { type: string; id: number; saldo: string; label: string };
 type ClienteDeuda = {
@@ -41,6 +37,8 @@ type ClienteDeuda = {
     items: DebtItem[];
 };
 type PaymentMethod = { id: number; nombre: string };
+
+const { ticketOpen, ticketUrl } = usePagoTicketPreview();
 
 defineOptions({
     layout: {
@@ -65,7 +63,12 @@ const collectForm = useForm({
     type: '',
     id: 0,
     monto: 0,
-    payment_method_id: props.payment_methods[0]?.id ?? null,
+    metodos: [
+        {
+            payment_method_id: props.payment_methods[0]?.id ?? null,
+            monto: '',
+        },
+    ],
 });
 
 function abrirCobro(cliente: ClienteDeuda, item: DebtItem) {
@@ -74,7 +77,12 @@ function abrirCobro(cliente: ClienteDeuda, item: DebtItem) {
     collectForm.type = item.type;
     collectForm.id = item.id;
     collectForm.monto = parseFloat(item.saldo);
-    collectForm.payment_method_id = props.payment_methods[0]?.id ?? null;
+    collectForm.metodos = [
+        {
+            payment_method_id: props.payment_methods[0]?.id ?? null,
+            monto: item.saldo,
+        },
+    ];
     collectForm.clearErrors();
     collectOpen.value = true;
 }
@@ -198,6 +206,7 @@ function submitCollect() {
     <FormModal
         v-model:open="collectOpen"
         title="Registrar cobro"
+        description="Puedes pagar en partes o a cuenta, sin superar el saldo. Combina métodos si hace falta."
         submit-label="Cobrar"
         :submitting="collectForm.processing"
         @submit="submitCollect"
@@ -211,29 +220,21 @@ function submitCollect() {
             <div class="space-y-2">
                 <Label for="cxc-monto">Monto a cobrar</Label>
                 <Input id="cxc-monto" v-model.number="collectForm.monto" type="number" min="0.01" step="0.01" />
+                <p class="text-xs text-muted-foreground">
+                    Puedes pagar en partes o a cuenta, sin superar el saldo.
+                </p>
                 <InputError :message="collectForm.errors.monto" />
             </div>
-            <div class="space-y-2">
-                <Label>Método de pago</Label>
-                <Select
-                    :model-value="collectForm.payment_method_id ? String(collectForm.payment_method_id) : undefined"
-                    @update:model-value="(v) => (collectForm.payment_method_id = v ? Number(v) : null)"
-                >
-                    <SelectTrigger>
-                        <SelectValue placeholder="Seleccionar" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem
-                            v-for="pm in payment_methods"
-                            :key="pm.id"
-                            :value="String(pm.id)"
-                        >
-                            {{ pm.nombre }}
-                        </SelectItem>
-                    </SelectContent>
-                </Select>
-                <InputError :message="collectForm.errors.payment_method_id" />
-            </div>
+            <PagoMetodosFields
+                v-model="collectForm.metodos"
+                :payment-methods="payment_methods"
+                :expected-total="collectForm.monto"
+                id-prefix="cxc"
+                :errors="collectForm.errors"
+            />
+            <InputError :message="(collectForm.errors as Record<string, string | undefined>).caja" />
         </div>
     </FormModal>
+
+    <TicketPdfDialog v-model:open="ticketOpen" :url="ticketUrl" />
 </template>

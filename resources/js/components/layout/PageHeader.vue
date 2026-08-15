@@ -13,10 +13,11 @@ defineProps<{
     >
         <Heading :title="title" :description="description" />
         <div
-            v-if="$slots.default"
+            v-if="$slots.default || $slots.actions"
             class="flex flex-wrap items-center gap-2"
         >
             <slot />
+            <slot name="actions" />
         </div>
     </div>
 </template>

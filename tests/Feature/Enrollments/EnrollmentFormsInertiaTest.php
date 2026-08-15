@@ -23,6 +23,7 @@ test('listado matrículas incluye props para modal de creación', function () {
         ->has('clientes')
         ->has('membresias')
         ->has('clases')
+        ->has('payment_methods')
     );
 });
 
@@ -42,6 +43,7 @@ test('ficha cliente incluye props para modal de matrícula', function () {
         ->has('membresias')
         ->has('clases')
         ->has('payment_methods')
+        ->has('membresia_activa')
     );
 });
 

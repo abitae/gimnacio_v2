@@ -7,6 +7,7 @@ use App\Domains\Clients\Actions\SyncClienteEstadoAction;
 use App\Domains\Clients\Models\Enrollment;
 use App\Domains\Clients\Models\EnrollmentInstallment;
 use App\Domains\Clients\Models\Pago;
+use App\Domains\Clients\Support\PagoMetodos;
 use App\Domains\Operations\Models\CajaMovimiento;
 use App\Domains\Operations\Models\ClientDebt;
 use App\Domains\Operations\Services\CajaService;
@@ -38,8 +39,8 @@ final class CollectDebtAction
         $caja = $this->cajaService->validarCajaAbierta();
 
         return match ($tipo) {
-            'installment' => $this->cobrarCuota($data, $monto, $caja->id),
-            'enrollment' => $this->cobrarEnrollment($data, $monto, $caja->id),
+            'installment' => $this->cobrarCuota($data, $monto),
+            'enrollment' => $this->cobrarEnrollment($data, $monto),
             'client_debt' => $this->cobrarClientDebt($data, $monto, $caja->id),
             default => throw new InvalidArgumentException('Tipo de cobro inválido.'),
         };
@@ -48,43 +49,33 @@ final class CollectDebtAction
     /**
      * @param  array<string, mixed>  $data
      */
-    private function cobrarCuota(array $data, string $monto, int $cajaId): Pago
+    private function cobrarCuota(array $data, string $monto): Pago
     {
         $installment = EnrollmentInstallment::query()->findOrFail($data['id']);
         $enrollment = $installment->plan->enrollment;
 
-        $pago = $this->collectEnrollmentPayment->execute($enrollment, [
+        return $this->collectEnrollmentPayment->execute($enrollment, [
             'monto' => $monto,
-            'payment_method_id' => $data['payment_method_id'],
+            'payment_method_id' => $data['payment_method_id'] ?? null,
+            'metodos' => $data['metodos'] ?? null,
             'installment_id' => $installment->id,
             'user_id' => Auth::id(),
-            'caja_id' => $cajaId,
-            'concepto' => $data['concepto'] ?? 'Cobro de cuota',
         ]);
-
-        $this->registrarIngresoCaja($cajaId, $monto, $pago);
-
-        return $pago;
     }
 
     /**
      * @param  array<string, mixed>  $data
      */
-    private function cobrarEnrollment(array $data, string $monto, int $cajaId): Pago
+    private function cobrarEnrollment(array $data, string $monto): Pago
     {
         $enrollment = Enrollment::query()->findOrFail($data['id']);
 
-        $pago = $this->collectEnrollmentPayment->execute($enrollment, [
+        return $this->collectEnrollmentPayment->execute($enrollment, [
             'monto' => $monto,
-            'payment_method_id' => $data['payment_method_id'],
+            'payment_method_id' => $data['payment_method_id'] ?? null,
+            'metodos' => $data['metodos'] ?? null,
             'user_id' => Auth::id(),
-            'caja_id' => $cajaId,
-            'concepto' => $data['concepto'] ?? 'Cobro de matrícula',
         ]);
-
-        $this->registrarIngresoCaja($cajaId, $monto, $pago);
-
-        return $pago;
     }
 
     /**
@@ -110,44 +101,38 @@ final class CollectDebtAction
                 'estado' => $estado,
             ]);
 
+            $metodos = PagoMetodos::normalizar($data, $monto);
+
+            $concepto = (float) $monto >= (float) $saldo
+                ? 'Pago de deuda CxC'
+                : 'Pago a cuenta de deuda CxC';
+
             $pago = Pago::create([
                 'sucursal_id' => $debt->sucursal_id,
                 'cliente_id' => $debt->cliente_id,
                 'user_id' => Auth::id(),
-                'payment_method_id' => $data['payment_method_id'],
+                'payment_method_id' => $metodos[0]['payment_method_id'],
                 'caja_id' => $cajaId,
                 'monto' => $monto,
                 'moneda' => 'PEN',
                 'pagable_type' => ClientDebt::class,
                 'pagable_id' => $debt->id,
-                'concepto' => $data['concepto'] ?? 'Cobro CxC POS',
+                'concepto' => filled($data['concepto'] ?? null)
+                    ? $data['concepto']
+                    : $concepto,
                 'paid_at' => now(),
             ]);
 
-            $this->registrarIngresoCaja($cajaId, $monto, $pago);
+            PagoMetodos::crearDetalles($pago, $metodos);
+
+            $this->cajaService->registrarIngresosDePago(
+                $this->cajaService->validarCajaAbierta(),
+                $pago->fresh(['detalles.paymentMethod']),
+                CajaMovimiento::ORIGEN_CXC,
+            );
             $this->syncClienteEstado->execute($debt->cliente);
 
-            return $pago->fresh(['paymentMethod']);
+            return $pago->fresh(['paymentMethod', 'detalles', 'cliente', 'user']);
         });
-    }
-
-    private function registrarIngresoCaja(int $cajaId, string $monto, Pago $pago): void
-    {
-        $caja = $this->cajaService->obtenerCajaAbiertaPorUsuario();
-
-        if (! $caja || $caja->id !== $cajaId) {
-            return;
-        }
-
-        $this->cajaService->registrarMovimiento(
-            caja: $caja,
-            tipo: 'entrada',
-            monto: $monto,
-            concepto: $pago->concepto,
-            categoria: CajaMovimiento::CATEGORIA_COBRO,
-            origenModulo: CajaMovimiento::ORIGEN_CXC,
-            referenciaTipo: Pago::class,
-            referenciaId: $pago->id,
-        );
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Domains\Operations\Models;
 
 use App\Domains\Clients\Models\Cliente;
+use App\Domains\Hr\Models\Empleado;
 use App\Domains\Shared\Concerns\BelongsToSucursal;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +19,7 @@ class Venta extends Model
         'sucursal_id',
         'numero_venta',
         'cliente_id',
+        'empleado_id',
         'caja_id',
         'usuario_id',
         'tipo_comprobante',
@@ -51,6 +53,11 @@ class Venta extends Model
     public function cliente(): BelongsTo
     {
         return $this->belongsTo(Cliente::class);
+    }
+
+    public function empleado(): BelongsTo
+    {
+        return $this->belongsTo(Empleado::class);
     }
 
     public function caja(): BelongsTo

@@ -54,6 +54,34 @@ export type Cliente = {
     nutricionista?: StaffOption | null;
     nombre_completo?: string;
     enrollments?: Enrollment[];
+    pagos?: Pago[];
+};
+
+export type ClienteNota = {
+    id: number;
+    contenido: string;
+    created_at: string;
+    user?: Pick<StaffOption, 'id' | 'name'> | null;
+};
+
+export type ClienteAsistencia = {
+    id: number;
+    fecha_hora_ingreso: string;
+    fecha_hora_salida: string | null;
+    origen: 'manual' | 'app' | 'biotime';
+    enrollment?: Pick<Enrollment, 'id' | 'plan_type'> & {
+        membresia?: Pick<Membresia, 'id' | 'nombre'> | null;
+        clase?: Pick<Clase, 'id' | 'nombre'> | null;
+    } | null;
+};
+
+export type Pago = {
+    id: number;
+    monto: string;
+    concepto: string | null;
+    referencia: string | null;
+    paid_at: string | null;
+    payment_method?: Pick<PaymentMethod, 'id' | 'nombre'> | null;
 };
 
 export type Membresia = {

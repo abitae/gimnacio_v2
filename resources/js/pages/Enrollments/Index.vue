@@ -8,6 +8,7 @@ import IconAction from '@/components/data/IconAction.vue';
 import IconActionGroup from '@/components/data/IconActionGroup.vue';
 import EnrollmentFormFields from '@/components/forms/EnrollmentFormFields.vue';
 import FormModal from '@/components/forms/FormModal.vue';
+import TicketPdfDialog from '@/components/operations/TicketPdfDialog.vue';
 import PageContent from '@/components/layout/PageContent.vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
 import PaginationLinks from '@/components/PaginationLinks.vue';
@@ -29,13 +30,17 @@ import {
     planTypeLabel,
 } from '@/lib/formatters';
 import { emptyEnrollmentForm } from '@/lib/formDefaults';
+import { usePagoTicketPreview } from '@/composables/usePagoTicketPreview';
 import type {
     Clase,
     ClienteOption,
     Enrollment,
     Membresia,
     Paginated,
+    PaymentMethod,
 } from '@/types/clients';
+
+const { ticketOpen, ticketUrl } = usePagoTicketPreview();
 
 defineOptions({
     layout: {
@@ -51,6 +56,7 @@ const props = defineProps<{
     clientes: ClienteOption[];
     membresias: Membresia[];
     clases: Clase[];
+    payment_methods: PaymentMethod[];
 }>();
 
 const createOpen = ref(false);
@@ -230,8 +236,11 @@ onMounted(() => {
                 :clientes="clientes"
                 :membresias="membresias"
                 :clases="clases"
+                :payment-methods="payment_methods"
                 id-prefix="index-enrollment"
             />
         </FormModal>
+
+        <TicketPdfDialog v-model:open="ticketOpen" :url="ticketUrl" />
     </PageContent>
 </template>

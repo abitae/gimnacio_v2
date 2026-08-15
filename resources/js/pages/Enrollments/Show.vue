@@ -6,6 +6,8 @@ import InputError from '@/components/InputError.vue';
 import DataTable from '@/components/data/DataTable.vue';
 import IconAction from '@/components/data/IconAction.vue';
 import FormModal from '@/components/forms/FormModal.vue';
+import PagoMetodosFields from '@/components/forms/PagoMetodosFields.vue';
+import TicketPdfDialog from '@/components/operations/TicketPdfDialog.vue';
 import PageContent from '@/components/layout/PageContent.vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
 import { Badge } from '@/components/ui/badge';
@@ -40,11 +42,14 @@ import {
     modalidadPagoLabel,
     planTypeLabel,
 } from '@/lib/formatters';
+import { usePagoTicketPreview } from '@/composables/usePagoTicketPreview';
 import type {
     Enrollment,
     EnrollmentInstallment,
     PaymentMethod,
 } from '@/types/clients';
+
+const { ticketOpen, ticketUrl } = usePagoTicketPreview();
 
 const props = defineProps<{
     enrollment: Enrollment;
@@ -65,8 +70,13 @@ const cobroOpen = ref(false);
 
 const paymentForm = useForm({
     monto: props.enrollment.saldo_pendiente,
-    payment_method_id: (props.payment_methods[0]?.id ?? null) as number | null,
     installment_id: null as number | null,
+    metodos: [
+        {
+            payment_method_id: (props.payment_methods[0]?.id ?? null) as number | null,
+            monto: props.enrollment.saldo_pendiente,
+        },
+    ],
 });
 
 const cuotas = computed(
@@ -84,16 +94,6 @@ const cuotasPendientes = computed(() =>
 const usesCuotas = computed(
     () => props.enrollment.modalidad_pago === 'cuotas' && cuotas.value.length > 0,
 );
-
-const paymentMethodId = computed({
-    get: () =>
-        paymentForm.payment_method_id !== null
-            ? String(paymentForm.payment_method_id)
-            : undefined,
-    set: (value: string | undefined) => {
-        paymentForm.payment_method_id = value ? Number(value) : null;
-    },
-});
 
 const installmentId = computed({
     get: () =>
@@ -151,7 +151,7 @@ function submitCobro() {
     paymentForm
         .transform((data) => ({
             monto: data.monto,
-            payment_method_id: data.payment_method_id,
+            metodos: data.metodos,
             ...(usesCuotas.value && data.installment_id
                 ? { installment_id: data.installment_id }
                 : {}),
@@ -168,9 +168,12 @@ function openCobro() {
     paymentForm.reset();
     paymentForm.clearErrors();
     paymentForm.monto = props.enrollment.saldo_pendiente;
-    if (props.payment_methods[0]) {
-        paymentForm.payment_method_id = props.payment_methods[0].id;
-    }
+    paymentForm.metodos = [
+        {
+            payment_method_id: props.payment_methods[0]?.id ?? null,
+            monto: props.enrollment.saldo_pendiente,
+        },
+    ];
     cobroOpen.value = true;
 }
 
@@ -315,7 +318,7 @@ function cuotaEstadoLabel(cuota: EnrollmentInstallment): string {
         <FormModal
             v-model:open="cobroOpen"
             title="Registrar cobro"
-            description="Aplica un pago a esta matrícula."
+            description="Puedes pagar en partes o a cuenta, sin superar el saldo. Combina métodos si hace falta."
             submit-label="Confirmar cobro"
             :submitting="paymentForm.processing"
             @submit="submitCobro"
@@ -351,30 +354,24 @@ function cuotaEstadoLabel(cuota: EnrollmentInstallment): string {
                         step="0.01"
                         required
                     />
+                    <p class="text-xs text-muted-foreground">
+                        Saldo {{ formatCurrency(enrollment.saldo_pendiente) }}.
+                        Puedes pagar en partes o a cuenta.
+                    </p>
                     <InputError :message="paymentForm.errors.monto" />
                 </div>
 
-                <div class="grid gap-2">
-                    <Label for="show-payment_method_id">Método de pago</Label>
-                    <Select v-model="paymentMethodId" required>
-                        <SelectTrigger id="show-payment_method_id">
-                            <SelectValue placeholder="Seleccionar método" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem
-                                v-for="method in payment_methods"
-                                :key="method.id"
-                                :value="String(method.id)"
-                            >
-                                {{ method.nombre }}
-                            </SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <InputError
-                        :message="paymentForm.errors.payment_method_id"
-                    />
-                </div>
+                <PagoMetodosFields
+                    v-model="paymentForm.metodos"
+                    :payment-methods="payment_methods"
+                    :expected-total="paymentForm.monto"
+                    id-prefix="show-cobro"
+                    :errors="paymentForm.errors"
+                />
+                <InputError :message="(paymentForm.errors as Record<string, string | undefined>).caja" />
             </div>
         </FormModal>
     </PageContent>
+
+    <TicketPdfDialog v-model:open="ticketOpen" :url="ticketUrl" />
 </template>

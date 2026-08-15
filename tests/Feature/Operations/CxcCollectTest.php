@@ -5,6 +5,7 @@ use App\Domains\Clients\Actions\CreateEnrollmentAction;
 use App\Domains\Clients\Models\Cliente;
 use App\Domains\Clients\Services\DebtResolver;
 use App\Domains\Operations\Actions\CollectDebtAction;
+use App\Domains\Operations\Models\CajaMovimiento;
 use App\Domains\Operations\Models\ClientDebt;
 use App\Domains\Operations\Models\Producto;
 use App\Domains\Operations\Services\CajaService;
@@ -42,6 +43,10 @@ test('cobra client debt parcial', function () {
     ]);
 
     expect((float) $debt->fresh()->saldo_pendiente)->toBe(30.0);
+
+    $this->assertDatabaseHas('pagos', [
+        'concepto' => 'Pago a cuenta de deuda CxC',
+    ]);
 });
 
 test('cobra cuota de enrollment', function () {
@@ -66,6 +71,34 @@ test('cobra cuota de enrollment', function () {
     ]);
 
     expect((float) $installment->fresh()->saldo_pendiente)->toBeLessThan((float) $installment->monto);
+    expect(CajaMovimiento::query()->where('categoria', CajaMovimiento::CATEGORIA_COBRO)->count())->toBe(1);
+});
+
+test('http cobro de cuota no duplica movimientos y emite ticket', function () {
+    $membresia = Membresia::factory()->create(['sucursal_id' => $this->sucursal->id, 'precio' => 100]);
+    $enrollment = app(CreateEnrollmentAction::class)->execute([
+        'cliente_id' => $this->cliente->id,
+        'plan_type' => 'membresia',
+        'membresia_id' => $membresia->id,
+        'modalidad_pago' => 'cuotas',
+        'numero_cuotas' => 2,
+        'estado' => 'activo',
+        'sucursal_id' => $this->sucursal->id,
+    ]);
+
+    $installment = $enrollment->installmentPlan->installments->first();
+
+    $this->from(route('operations.cxc.index'))
+        ->post(route('operations.cxc.collect'), [
+            'type' => 'installment',
+            'id' => $installment->id,
+            'monto' => 25,
+            'payment_method_id' => $this->paymentMethod->id,
+        ])
+        ->assertRedirect()
+        ->assertInertiaFlash('pago_ticket');
+
+    expect(CajaMovimiento::query()->where('categoria', CajaMovimiento::CATEGORIA_COBRO)->count())->toBe(1);
 });
 
 test('debt resolver incluye client debts', function () {

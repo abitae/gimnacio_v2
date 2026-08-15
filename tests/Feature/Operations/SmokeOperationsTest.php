@@ -49,9 +49,10 @@ test('smoke http caja pos checking ticket', function () {
     $venta = Venta::query()->first();
     expect($venta)->not->toBeNull();
 
-    $this->getJson(route('operations.pos.ticket', $venta))
-        ->assertOk()
-        ->assertJsonPath('total', $venta->total);
+    $ticket = $this->get(route('operations.pos.ticket', $venta));
+    $ticket->assertOk();
+    expect($ticket->headers->get('content-type'))->toContain('application/pdf')
+        ->and($ticket->getContent())->toStartWith('%PDF');
 
     $this->post(route('operations.checking.check-in'), [
         'cliente_id' => $this->cliente->id,

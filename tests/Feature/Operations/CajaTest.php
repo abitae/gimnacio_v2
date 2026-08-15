@@ -53,11 +53,25 @@ test('registra movimiento manual en caja abierta', function () {
 test('http abre y cierra caja', function () {
     $this->from(route('operations.caja.index'))
         ->post(route('operations.caja.open'), ['saldo_inicial' => 50])
-        ->assertRedirect();
+        ->assertRedirect(route('operations.caja.index'));
 
     $caja = Caja::query()->first();
 
     $this->from(route('operations.caja.index'))
         ->post(route('operations.caja.close', $caja), ['saldo_contado' => 50])
-        ->assertRedirect();
+        ->assertRedirect(route('operations.caja.index'));
+});
+
+test('index lista movimientos de la caja abierta', function () {
+    app(CajaService::class)->abrirCaja(['saldo_inicial' => 20]);
+
+    $this->get(route('operations.caja.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Operations/Caja/Index')
+            ->where('caja_abierta.estado', 'abierta')
+            ->has('caja_abierta.movimientos')
+            ->where('resumen.cantidad_pagos', 0)
+            ->missing('historial')
+            ->missing('turno'));
 });

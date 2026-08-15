@@ -7,7 +7,9 @@ use App\Domains\Catalog\Models\Membresia;
 use App\Domains\Clients\Models\Enrollment;
 use App\Domains\Clients\Models\EnrollmentInstallment;
 use App\Domains\Clients\Models\EnrollmentInstallmentPlan;
+use App\Domains\Clients\Models\Pago;
 use App\Domains\Clients\Services\EnrollmentStatusService;
+use App\Domains\Clients\Support\EnrollmentQuote;
 use App\Domains\Shared\Support\Money;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Auth;
@@ -16,8 +18,11 @@ use InvalidArgumentException;
 
 final class CreateEnrollmentAction
 {
+    public ?Pago $ultimoPago = null;
+
     public function __construct(
         private readonly EnrollmentStatusService $statusService,
+        private readonly CollectEnrollmentPaymentAction $collectPayment,
     ) {}
 
     /**
@@ -25,6 +30,8 @@ final class CreateEnrollmentAction
      */
     public function execute(array $data): Enrollment
     {
+        $this->ultimoPago = null;
+
         return DB::transaction(function () use ($data): Enrollment {
             $planType = (string) $data['plan_type'];
             $modalidadPago = (string) ($data['modalidad_pago'] ?? 'contado');
@@ -36,10 +43,9 @@ final class CreateEnrollmentAction
                 $precio = Money::round($data['precio'] ?? $membresia->precio);
                 $planId = $membresia->id;
                 $fechaInicio = CarbonImmutable::parse($data['fecha_inicio'] ?? now()->toDateString());
-                $dias = (int) ($membresia->duracion_dias ?: 30);
                 $fechaFin = isset($data['fecha_fin'])
                     ? CarbonImmutable::parse($data['fecha_fin'])
-                    : $fechaInicio->addDays($dias);
+                    : EnrollmentQuote::fechaFin($fechaInicio, (int) $membresia->duracion_dias);
                 $claseId = null;
             } else {
                 $clase = Clase::findOrFail($data['clase_id']);
@@ -52,7 +58,7 @@ final class CreateEnrollmentAction
                 $modalidadPago = 'contado';
             }
 
-            $total = Money::subtract($precio, $descuento);
+            $total = EnrollmentQuote::total($precio, $descuento);
 
             if ((float) $total <= 0) {
                 throw new InvalidArgumentException('El total del enrollment debe ser mayor a cero.');
@@ -87,6 +93,11 @@ final class CreateEnrollmentAction
                 $this->crearPlanCuotas($enrollment, $data, $total);
             }
 
+            $this->ultimoPago = $this->cobrarInicial(
+                $enrollment->fresh(['installmentPlan.installments']),
+                $data,
+            );
+
             $this->statusService->syncStatus($enrollment->fresh());
 
             return $enrollment->fresh(['installmentPlan.installments', 'membresia', 'clase']);
@@ -105,7 +116,12 @@ final class CreateEnrollmentAction
         }
 
         $fechaInicio = CarbonImmutable::parse($data['fecha_inicio_cuotas'] ?? $enrollment->fecha_inicio);
-        $montos = $this->distribuirMontos($total, $numeroCuotas);
+        $cronograma = EnrollmentQuote::cronograma(
+            $total,
+            $numeroCuotas,
+            $fechaInicio,
+            $data['monto_inicial'] ?? null,
+        );
 
         $plan = EnrollmentInstallmentPlan::create([
             'enrollment_id' => $enrollment->id,
@@ -115,38 +131,62 @@ final class CreateEnrollmentAction
 
         $saldoTotal = '0.00';
 
-        foreach ($montos as $index => $monto) {
+        foreach ($cronograma as $cuota) {
             EnrollmentInstallment::create([
                 'plan_id' => $plan->id,
-                'numero' => $index + 1,
-                'fecha_vencimiento' => $fechaInicio->addMonths($index)->toDateString(),
-                'monto' => $monto,
-                'saldo_pendiente' => $monto,
+                'numero' => $cuota['numero'],
+                'fecha_vencimiento' => $cuota['fecha_vencimiento'],
+                'monto' => $cuota['monto'],
+                'saldo_pendiente' => $cuota['monto'],
                 'estado' => 'pendiente',
             ]);
 
-            $saldoTotal = Money::add($saldoTotal, $monto);
+            $saldoTotal = Money::add($saldoTotal, $cuota['monto']);
         }
 
         $enrollment->update(['saldo_pendiente' => $saldoTotal]);
     }
 
     /**
-     * @return list<string>
+     * @param  array<string, mixed>  $data
      */
-    private function distribuirMontos(string $total, int $numeroCuotas): array
+    private function cobrarInicial(Enrollment $enrollment, array $data): ?Pago
     {
-        $totalCents = Money::toCents($total);
-        $base = intdiv($totalCents, $numeroCuotas);
-        $remainder = $totalCents - ($base * $numeroCuotas);
-        $montos = [];
+        $montoInicial = Money::round($data['monto_inicial'] ?? 0);
 
-        for ($i = 0; $i < $numeroCuotas; $i++) {
-            $cents = $base + ($i === $numeroCuotas - 1 ? $remainder : 0);
-            $montos[] = Money::fromCents($cents);
+        if ((float) $montoInicial <= 0) {
+            return null;
         }
 
-        return $montos;
+        $metodos = $data['metodos'] ?? null;
+        $tieneMetodos = is_array($metodos) && $metodos !== [];
+        $tieneMetodoUnico = isset($data['payment_method_id']) && $data['payment_method_id'];
+
+        if (! $tieneMetodos && ! $tieneMetodoUnico) {
+            throw new InvalidArgumentException('Debes indicar al menos un método de pago para el monto inicial.');
+        }
+
+        $installmentId = null;
+
+        if ($enrollment->usesInstallments()) {
+            $primera = $enrollment->installmentPlan?->installments
+                ->firstWhere('numero', 1);
+
+            if (! $primera) {
+                throw new InvalidArgumentException('No se encontró la cuota inicial para cobrar.');
+            }
+
+            $installmentId = $primera->id;
+        }
+
+        return $this->collectPayment->execute($enrollment, [
+            'monto' => $montoInicial,
+            'metodos' => $tieneMetodos ? $metodos : null,
+            'payment_method_id' => $data['payment_method_id'] ?? null,
+            'installment_id' => $installmentId,
+            'es_inicial' => true,
+            'user_id' => $data['vendido_por'] ?? Auth::id(),
+        ]);
     }
 
     private function congelarOtrasMembresiasActivas(Enrollment $enrollment): void

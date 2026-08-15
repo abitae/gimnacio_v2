@@ -49,6 +49,7 @@ test('cobra reserva parcial y registra movimiento de caja', function () {
 
     expect(CajaMovimiento::query()
         ->where('origen_modulo', CajaMovimiento::ORIGEN_ALQUILER)
+        ->where('payment_method_id', $this->paymentMethod->id)
         ->exists())->toBeTrue();
 });
 
